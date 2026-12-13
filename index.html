@@ -447,25 +447,6 @@
     <h1>Frontier Model Can Efficiently Merge Expert Models</h1>
     <p class="dek">GPT-6.2 with Codex can iteratively merge expert models to produce a merged model that is better than the experts — with zero gradient updates.</p>
 
-    <div class="ribbon">
-      <div class="ribbon-item">
-        <div class="ribbon-val">1.270</div>
-        <div class="ribbon-lbl">Qwen3-8B Multi-Domain Score (1.00 = match all 3 experts; +0.39 vs. MOPD)</div>
-      </div>
-      <div class="ribbon-item">
-        <div class="ribbon-val">1.87×</div>
-        <div class="ribbon-lbl">Fewer FLOPs than MOPD (492 vs. 919 PFLOPs; zero gradients)</div>
-      </div>
-      <div class="ribbon-item">
-        <div class="ribbon-val">58.7%</div>
-        <div class="ribbon-lbl">Qwen2.5-32B Math &amp; Code Avg (+16.7% over Math expert, +9.1% over Code expert)</div>
-      </div>
-      <div class="ribbon-item">
-        <div class="ribbon-val">74.0%</div>
-        <div class="ribbon-lbl">Qwen2.5-32B Generalization (Avg on 8 unseen benchmarks; +6.9% vs. averaging)</div>
-      </div>
-    </div>
-
     <section class="tldr" id="tldr">
       <div class="tldr-head">TL;DR</div>
       <p>We found that <strong>GPT-6.2 with Codex</strong> can iteratively inspect FP32 per-tensor task-vector geometry, diagnose validation failures, and program custom layerwise merge recipes — producing a single merged model that beats every active specialist, static merging (<em>Task Arithmetic, TIES, DARE</em>), multi-teacher distillation (<em>MOPD</em>), and <em>Off-Policy SFT</em> with <strong>zero gradient updates</strong>.</p>
