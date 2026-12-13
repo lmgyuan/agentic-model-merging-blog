@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Frontier Model Can Efficiently Merge Expert Models</title>
-<meta name="description" content="Letting a frontier reasoning agent inspect FP32 task-vector geometry and program custom layerwise merge recipes beats multi-teacher distillation (MOPD), off-policy SFT, static merging, and every active specialist across Qwen3-8B and Qwen2.5-32B — with zero gradient updates.">
+<meta name="description" content="GPT-6.2 with Codex can iteratively merge expert models to produce a merged model that is better than the experts — with zero gradient updates.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Frontier Model Can Efficiently Merge Expert Models">
@@ -445,7 +445,7 @@
     </div>
 
     <h1>Frontier Model Can Efficiently Merge Expert Models</h1>
-    <p class="dek">Letting a frontier reasoning agent inspect FP32 task-vector geometry and program custom layerwise merge recipes beats multi-teacher distillation, off-policy SFT, static merging, and every active specialist — with zero gradient updates.</p>
+    <p class="dek">GPT-6.2 with Codex can iteratively merge expert models to produce a merged model that is better than the experts — with zero gradient updates.</p>
 
     <div class="ribbon">
       <div class="ribbon-item">
@@ -468,8 +468,7 @@
 
     <section class="tldr" id="tldr">
       <div class="tldr-head">TL;DR</div>
-      <p>Static model merging (<em>Task Arithmetic, TIES, DARE</em>) applies one blind formula across every layer. Multi-teacher training (<em>MOPD, Off-Policy SFT</em>) adapts to data, but costs substantial compute.</p>
-      <p>We test <strong>Agentic Weight-Space Merging</strong>: giving a frontier reasoning agent (<code>gpt-6.2-astra</code>) the exact FP32 per-tensor weight geometry of domain specialists plus a strictly held-out validation loop to iteratively program custom layerwise merge recipes — with <strong>zero gradient updates</strong>.</p>
+      <p>We found that <strong>GPT-6.2 with Codex</strong> can iteratively inspect FP32 per-tensor task-vector geometry, diagnose validation failures, and program custom layerwise merge recipes — producing a single merged model that beats every active specialist, static merging (<em>Task Arithmetic, TIES, DARE</em>), multi-teacher distillation (<em>MOPD</em>), and <em>Off-Policy SFT</em> with <strong>zero gradient updates</strong>.</p>
       <ul>
         <li><strong>Simultaneous specialist dominance at both scales:</strong> Surpasses every active specialist on its own held-out domain on both <code>Qwen3-8B</code> and <code>Qwen2.5-32B</code>.</li>
         <li><strong>Beats full-parameter training on 8B:</strong> Scores <strong>1.270</strong> active normalized mean vs. <strong>0.881</strong> Local MOPD (paired 95% CI <strong>+0.389 [+0.244, +0.536]</strong>) and <strong>0.966</strong> Local Off-Policy SFT (<strong>+0.304 [+0.151, +0.452]</strong>).</li>
