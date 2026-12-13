@@ -560,8 +560,8 @@
     </div>
 
     <figure id="fig-3">
-      <img src="assets/fig5_compute_pareto_frontier.png" alt="Compute vs Held-Out 3-Domain Average Accuracy" onclick="openLightbox(this.src)">
-      <figcaption><strong>Figure 3.</strong> Compute vs. held-out 3-domain average accuracy on <code>Qwen3-8B</code> across all 7 local methods. Agentic Merge achieves the highest accuracy (58.7%, +4.2 pp above the oracle specialist average) while using less compute than Off-Policy SFT, Mix-RL, Cascade RL, and MOPD.</figcaption>
+      <img src="assets/fig5_compute_pareto_frontier.png" alt="Efficiency vs Held-Out 3-Domain Average Accuracy" onclick="openLightbox(this.src)">
+      <figcaption><strong>Figure 3.</strong> Compute efficiency relative to Local MOPD (<code>1.0×</code>) vs. held-out 3-domain average accuracy on <code>Qwen3-8B</code> (top-right is better; zero-compute static merges omitted). Agentic Merge sits alone in the top-right corner — achieving the highest accuracy (58.7%, +4.2 pp above the oracle specialist average) with 1.87× fewer exact FLOPs and 3.83× fewer H100-hours than MOPD.</figcaption>
     </figure>
 
     <h2 id="study-32b"><span class="sec-num">05</span>Study II (Qwen2.5-32B): Scaling 4× to Frontier Specialists</h2>
