@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Frontier Model Can Efficiently Merge Expert Models">
-<meta property="og:description" content="Across Qwen3-8B and Qwen2.5-32B, Agentic Weight-Space Merging beats every active specialist simultaneously, beats Local MOPD (+0.389) with 1.87× fewer FLOPs and 3.83× fewer H100-hours, and beats Off-Policy SFT (+0.304).">
+<meta property="og:description" content="Across Qwen3-8B and Qwen2.5-32B, Agentic Weight-Space Merging beats every active specialist simultaneously, beats Local MOPD (+6.1% avg accuracy) with 1.87× fewer FLOPs, and beats Off-Policy SFT (+4.6%).">
 <meta property="og:url" content="https://lmgyuan.github.io/agentic-model-merging-blog/">
 <meta property="og:image" content="https://lmgyuan.github.io/agentic-model-merging-blog/assets/fig2_32b_2d_pareto_scatter.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -452,7 +452,7 @@
       <p>We found that <strong>GPT-6.2 with Codex</strong> can iteratively inspect FP32 per-tensor task-vector geometry, diagnose validation failures, and program custom layerwise merge recipes — producing a single merged model that beats every active specialist, static merging (<em>Task Arithmetic, TIES, DARE</em>), multi-teacher distillation (<em>MOPD</em>), and <em>Off-Policy SFT</em> with <strong>zero gradient updates</strong>.</p>
       <ul>
         <li><strong>Simultaneous specialist dominance at both scales:</strong> Surpasses every active specialist on its own held-out domain on both <code>Qwen3-8B</code> and <code>Qwen2.5-32B</code>.</li>
-        <li><strong>Beats full-parameter training on 8B:</strong> Scores <strong>1.270</strong> active normalized mean vs. <strong>0.881</strong> Local MOPD (paired 95% CI <strong>+0.389 [+0.244, +0.536]</strong>) and <strong>0.966</strong> Local Off-Policy SFT (<strong>+0.304 [+0.151, +0.452]</strong>).</li>
+        <li><strong>Beats full-parameter training on 8B:</strong> Reaches <strong>58.67%</strong> 3-domain average accuracy — beating Local MOPD (<strong>52.59%</strong>, <strong>+6.08 pp</strong>), Local Off-Policy SFT (<strong>54.11%</strong>, <strong>+4.56 pp</strong>), and Task Arithmetic ×0.6 (<strong>51.74%</strong>, <strong>+6.93 pp</strong>).</li>
         <li><strong>Pareto-dominant efficiency:</strong> Uses <strong>1.87× fewer exact FLOPs</strong> (<code>492.3</code> vs. <code>918.9 PFLOPs</code>) and <strong>3.83× fewer H100-hours</strong> (<code>2.50</code> vs. <code>9.59 h</code>) than Local MOPD.</li>
         <li><strong>Scales 4× to 32B:</strong> Reaches <strong>57.12%</strong> held-out Olympiad Math + Hard Code macro (<strong>+15.0 pp</strong> over OpenMath, <strong>+7.6 pp</strong> over OpenCode, <strong>+13.6 pp</strong> over static merging) while scoring <strong>77.12%</strong> across 8 official Qwen2.5 OOD benchmarks — even surpassing <code>Qwen2.5-32B-Instruct</code> (<strong>75.97%</strong>).</li>
       </ul>
@@ -481,7 +481,7 @@
     <p>Each candidate is materialized on CPU in FP32 (cast to BF16) with zero backward passes, and the winning recipe is cryptographically locked before ever touching held-out test benchmarks.</p>
 
     <h2 id="study-8b"><span class="sec-num">02</span>Study I (Qwen3-8B): Beating MOPD, Off-Policy SFT &amp; Every Specialist</h2>
-    <p>Our controlled three-domain study uses <code>Qwen3-8B</code> and three routed specialists (<code>Siye01/Qwen3-8B-NT-{Math, IF, Science}</code>). Held-out test evaluation covers <strong>Math</strong> (AIME25 + AIME26, 16 draws/item), <strong>IF</strong> (IFBench + IFEval, 1 strict draw/item), <strong>Science</strong> (GPQA Diamond, 8 draws/item), and <strong>Code</strong> (LiveCodeBench v6, 8 draws/item) as an <em>untrained transfer probe</em>. Normalized scores measure $(\text{score} - \text{student}) / (\text{specialist} - \text{student})$ on the same split, with paired 95% intervals from 2,000 within-benchmark item bootstrap resamples (seed 42).</p>
+    <p>Our controlled three-domain study uses <code>Qwen3-8B</code> and three routed specialists (<code>Siye01/Qwen3-8B-NT-{Math, IF, Science}</code>). Held-out test evaluation covers <strong>Math</strong> (AIME25 + AIME26, 16 draws/item), <strong>IF</strong> (IFBench + IFEval, 1 strict draw/item), <strong>Science</strong> (GPQA Diamond, 8 draws/item), and <strong>Code</strong> (LiveCodeBench v6, 8 draws/item) as an <em>untrained transfer probe</em>. We report exact per-domain accuracy and the equal-weight <strong>3-Domain Average Accuracy (%)</strong> across Math, IF, and Science, with paired 95% intervals from 2,000 within-benchmark item bootstrap resamples (seed 42).</p>
     <p><strong>Anti-leakage protocol:</strong> The agent searched exclusively on 150 frozen items per domain from <code>LLM-Fusion-Train</code> — strictly disjoint from training prompts, benchmark <code>dev</code>, and benchmark <code>test</code>.</p>
 
     <div class="table-wrap">
@@ -493,23 +493,23 @@
             <th>IF (%)</th>
             <th>Science (%)</th>
             <th>Code (%)<sup>†</sup></th>
-            <th>Active Mean</th>
+            <th>3-Dom Avg (%)</th>
           </tr>
         </thead>
         <tbody>
-          <tr><td>Qwen3-8B (Student)</td><td>17.66</td><td>53.38</td><td>46.31</td><td>25.62</td><td>0.000</td></tr>
-          <tr><td>Own-Domain Specialist</td><td>41.72</td><td>65.30</td><td>56.53</td><td>26.88</td><td>0.635 (Math)</td></tr>
-          <tr><td>Uniform Merge (Static)</td><td>24.38</td><td>55.33</td><td>54.64</td><td>26.41</td><td>0.419</td></tr>
-          <tr><td>Task Arithmetic ×0.6 (Static)</td><td>36.09</td><td>63.35</td><td>55.78</td><td>26.56</td><td>0.843</td></tr>
-          <tr><td>Local MOPD (100 updates, step 75)</td><td>38.59</td><td>63.03</td><td>56.16</td><td>25.16</td><td>0.881</td></tr>
-          <tr><td>Local Off-Policy SFT (curate + 2 ep.)</td><td>42.34</td><td>61.57</td><td>58.43</td><td><strong>29.06</strong></td><td>0.966</td></tr>
-          <tr class="hl"><td>Agentic Merge (Round 4, Ours)</td><td>48.75</td><td>66.28</td><td>60.98</td><td>24.84</td><td>1.270</td></tr>
+          <tr><td>Qwen3-8B (Student)</td><td>17.66</td><td>53.38</td><td>46.31</td><td>25.62</td><td>39.12</td></tr>
+          <tr><td>Own-Domain Specialist</td><td>41.72</td><td>65.30</td><td>56.53</td><td>26.88</td><td>50.21 (best: Math)</td></tr>
+          <tr><td>Uniform Merge (Static)</td><td>24.38</td><td>55.33</td><td>54.64</td><td>26.41</td><td>44.78</td></tr>
+          <tr><td>Task Arithmetic ×0.6 (Static)</td><td>36.09</td><td>63.35</td><td>55.78</td><td>26.56</td><td>51.74</td></tr>
+          <tr><td>Local MOPD (100 updates, step 75)</td><td>38.59</td><td>63.03</td><td>56.16</td><td>25.16</td><td>52.59</td></tr>
+          <tr><td>Local Off-Policy SFT (curate + 2 ep.)</td><td>42.34</td><td>61.57</td><td>58.43</td><td><strong>29.06</strong></td><td>54.11</td></tr>
+          <tr class="hl"><td>Agentic Merge (Round 4, Ours)</td><td>48.75</td><td>66.28</td><td>60.98</td><td>24.84</td><td>58.67</td></tr>
         </tbody>
       </table>
       <div class="table-cap"><strong>Table 1.</strong> Held-out test accuracy on <code>Qwen3-8B</code>. <sup>†</sup>Code (LCBv6) is excluded from the 3-domain cohort and measures untrained transfer.</div>
     </div>
 
-    <p><strong>Agentic Merge beats every individual specialist on its own domain simultaneously</strong> (+7.03 pp Math, +0.98 pp IF, +4.45 pp Science). Its paired active-mean gain is <strong>+0.389 [+0.244, +0.536]</strong> over Local MOPD (+10.16 pp Math, +3.26 pp IF, +4.83 pp Science) and <strong>+0.304 [+0.151, +0.452]</strong> over Local Off-Policy SFT (+6.41 pp Math, +4.71 pp IF, +2.56 pp Science), while also outperforming all three external 5-domain Siye01 references (<code>1.013–1.075</code>).</p>
+    <p><strong>Agentic Merge beats every individual specialist on its own domain simultaneously</strong> (+7.03 pp Math, +0.98 pp IF, +4.45 pp Science) and reaches <strong>58.67%</strong> 3-domain average accuracy — outperforming Local MOPD by <strong>+6.08 pp</strong> (+10.16 pp Math, +3.26 pp IF, +4.83 pp Science; every paired 95% CI excludes zero), Local Off-Policy SFT by <strong>+4.56 pp</strong> (+6.41 pp Math, +4.71 pp IF, +2.56 pp Science), and all three external 5-domain Siye01 references (<code>54.64%–56.04%</code>).</p>
 
     <h2 id="anatomy"><span class="sec-num">03</span>Opening the Hood: What the Agent Saw in 399 Tensors</h2>
     <p>Inspecting the 399-tensor FP32 geometry (<a href="#fig-2">Figure 2</a>) explains why a six-round gradient-free merge outperformed 100 updates of 4×H100 on-policy distillation:</p>
@@ -517,7 +517,7 @@
       <li><strong>2.1× norm imbalance.</strong> The global $L_2$ norm of IF ($1.483$) is more than double Math ($0.700$), with Science in between ($0.931$). Uniform scaling systematically starves Math.</li>
       <li><strong>Near-exact orthogonality for IF.</strong> Across all 8.19B parameters, $\cos(\Delta W_{\text{Math}}, \Delta W_{\text{IF}}) = -0.00031$ and $\cos(\Delta W_{\text{IF}}, \Delta W_{\text{Science}}) = +0.00047$ (~50% sign agreement on jointly nonzero coordinates). In Round 4, the agent set <strong>IF = 1.00 across all layers</strong> without harming Math or Science.</li>
       <li><strong>The Layer-16 hinge.</strong> Unlike IF, $\cos(\Delta W_{\text{Math}}, \Delta W_{\text{Science}})$ is positive throughout and peaks sharply at <strong>Layer 16</strong> ($+0.0327$). Round 4 hinges at Layer 16: keeping Math strong in early reasoning layers (<code>0.95</code>), then tapering Math (<code>0.95 → 0.60</code>) while boosting Science (<code>0.85 → 1.10</code>) into <code>lm_head</code>.</li>
-      <li><strong>Why TIES backfired (Round 6).</strong> Adding TIES sign-consensus to the exact Round 4 schedule crashed train-val Math by <strong>−9.83 pp</strong> (<code>1.023 → 0.853</code>). When task vectors are nearly orthogonal (~50% sign agreement), coordinate-wise sign voting acts as destructive masking on the smaller-norm Math vector.</li>
+      <li><strong>Why TIES backfired (Round 6).</strong> Adding TIES sign-consensus to the exact Round 4 schedule crashed train-val Math by <strong>−9.83 pp</strong> (3-domain train-val average dropped from <code>62.9%</code> to <code>59.7%</code>). When task vectors are nearly orthogonal (~50% sign agreement), coordinate-wise sign voting acts as destructive masking on the smaller-norm Math vector.</li>
     </ol>
 
     <figure id="fig-2">
@@ -542,22 +542,22 @@
             <th>Grad. Updates</th>
             <th>Exact PFLOPs</th>
             <th>Measured H100-hrs</th>
-            <th>Held-Out Active Mean</th>
+            <th>3-Dom Avg (%)</th>
           </tr>
         </thead>
         <tbody>
-          <tr><td>Static Merge (Task Arith ×0.6)</td><td>0</td><td>~0.000025</td><td>0.00 h</td><td>0.843</td></tr>
-          <tr class="hl"><td>Agentic Merge (6 rounds, Ours)</td><td>0</td><td>492.3 (349 thru R4)</td><td>2.50 h</td><td>1.270</td></tr>
-          <tr><td>Local Off-Policy SFT (curate + 2 ep.)</td><td>300 steps</td><td>556.3</td><td>3.98 h</td><td>0.966</td></tr>
-          <tr><td>Local MOPD (100 updates)</td><td>100 updates</td><td>918.9</td><td>9.59 h</td><td>0.881</td></tr>
+          <tr><td>Static Merge (Task Arith ×0.6)</td><td>0</td><td>~0.000025</td><td>0.00 h</td><td>51.74</td></tr>
+          <tr class="hl"><td>Agentic Merge (6 rounds, Ours)</td><td>0</td><td>492.3 (349 thru R4)</td><td>2.50 h</td><td>58.67</td></tr>
+          <tr><td>Local Off-Policy SFT (curate + 2 ep.)</td><td>300 steps</td><td>556.3</td><td>3.98 h</td><td>54.11</td></tr>
+          <tr><td>Local MOPD (100 updates)</td><td>100 updates</td><td>918.9</td><td>9.59 h</td><td>52.59</td></tr>
         </tbody>
       </table>
-      <div class="table-cap"><strong>Table 2.</strong> Exact local <code>Qwen3-8B</code> compute and held-out test performance across merging and training baselines.</div>
+      <div class="table-cap"><strong>Table 2.</strong> Exact local <code>Qwen3-8B</code> compute and held-out 3-domain average accuracy across merging and training baselines.</div>
     </div>
 
     <figure id="fig-3">
-      <img src="assets/fig5_compute_pareto_frontier.png" alt="Dual FLOPs and H100-Hours Pareto Frontier" onclick="openLightbox(this.src)">
-      <figcaption><strong>Figure 3.</strong> Dual compute–performance Pareto frontier on <code>Qwen3-8B</code>. Agentic Merge strictly dominates both algorithmic FLOPs (1.87× fewer than MOPD, 1.13× fewer than Off-Policy SFT) and measured H100-hours (3.83× faster than MOPD, 1.59× faster than Off-Policy SFT).</figcaption>
+      <img src="assets/fig5_compute_pareto_frontier.png" alt="Compute vs Held-Out 3-Domain Average Accuracy" onclick="openLightbox(this.src)">
+      <figcaption><strong>Figure 3.</strong> Compute vs. held-out 3-domain average accuracy on <code>Qwen3-8B</code>. Agentic Merge achieves the highest accuracy (58.7%, +4.2 pp above the oracle specialist average) while using 1.87× fewer FLOPs than MOPD and 1.13× fewer FLOPs than Off-Policy SFT.</figcaption>
     </figure>
 
     <h2 id="study-32b"><span class="sec-num">05</span>Study II (Qwen2.5-32B): Scaling 4× to Frontier Specialists</h2>
@@ -570,18 +570,17 @@
             <th>Model</th>
             <th>Hard Math (%)</th>
             <th>Hard Code (%)</th>
-            <th>2-Dom Macro</th>
-            <th>Norm. Score</th>
-            <th>8-Bench OOD</th>
+            <th>2-Dom Avg (%)</th>
+            <th>8-Bench OOD (%)</th>
           </tr>
         </thead>
         <tbody>
-          <tr><td>Qwen2.5-32B-Instruct</td><td>6.67</td><td>4.55</td><td>5.61%</td><td>0.000</td><td>75.97%</td></tr>
-          <tr><td>OpenMath-Nemotron-32B</td><td>41.67</td><td>16.67</td><td>29.17%</td><td>0.633</td><td>67.47%</td></tr>
-          <tr><td>OpenCodeReasoning-32B</td><td>13.33</td><td>50.00</td><td>31.67%</td><td>0.595</td><td>70.56%</td></tr>
-          <tr><td>Static Param Avg</td><td>40.00</td><td>46.97</td><td>43.48%</td><td>0.943</td><td>67.07%</td></tr>
-          <tr><td>Static Task Arith λ=0.70 (dev-best)</td><td>50.00</td><td>36.36</td><td>43.18%</td><td>0.969</td><td>69.41%</td></tr>
-          <tr class="hl"><td>Agentic Merge (Ours)</td><td>56.67</td><td>57.58</td><td>57.12%</td><td>1.295</td><td>77.12%</td></tr>
+          <tr><td>Qwen2.5-32B-Instruct</td><td>6.67</td><td>4.55</td><td>5.61</td><td>75.97</td></tr>
+          <tr><td>OpenMath-Nemotron-32B</td><td>41.67</td><td>16.67</td><td>29.17</td><td>67.47</td></tr>
+          <tr><td>OpenCodeReasoning-32B</td><td>13.33</td><td>50.00</td><td>31.67</td><td>70.56</td></tr>
+          <tr><td>Static Param Avg</td><td>40.00</td><td>46.97</td><td>43.48</td><td>67.07</td></tr>
+          <tr><td>Static Task Arith λ=0.70 (dev-best)</td><td>50.00</td><td>36.36</td><td>43.18</td><td>69.41</td></tr>
+          <tr class="hl"><td>Agentic Merge (Ours)</td><td>56.67</td><td>57.58</td><td>57.12</td><td>77.12</td></tr>
         </tbody>
       </table>
       <div class="table-cap"><strong>Table 3.</strong> Held-out hard test accuracy and official 8-benchmark OOD macro on <code>Qwen2.5-32B</code>.</div>
