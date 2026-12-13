@@ -1,224 +1,398 @@
 <!DOCTYPE html>
+<html lang="en">
+<head>
 <meta charset="utf-8">
 <title>Frontier Model Can Efficiently Merge Expert Models</title>
-<meta name="description" content="A frontier reasoning agent inspects FP32 task-vector geometry and programs custom layerwise merge recipes — beating multi-teacher distillation (MOPD), off-policy SFT, static merging, and every active specialist across Qwen3-8B and Qwen2.5-32B with zero gradient updates.">
+<meta name="description" content="Letting a frontier reasoning agent inspect FP32 task-vector geometry and program custom layerwise merge recipes beats multi-teacher distillation (MOPD), off-policy SFT, static merging, and every active specialist across Qwen3-8B and Qwen2.5-32B — with zero gradient updates.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Frontier Model Can Efficiently Merge Expert Models">
-<meta property="og:description" content="Across Qwen3-8B and Qwen2.5-32B, Agentic Weight-Space Merging beats every active specialist simultaneously, beats Local MOPD (+0.389) with 1.87× fewer FLOPs and 3.83× fewer H100-hours, and beats Off-Policy SFT (+0.304) with zero gradient updates.">
+<meta property="og:description" content="Across Qwen3-8B and Qwen2.5-32B, Agentic Weight-Space Merging beats every active specialist simultaneously, beats Local MOPD (+0.389) with 1.87× fewer FLOPs and 3.83× fewer H100-hours, and beats Off-Policy SFT (+0.304).">
 <meta property="og:url" content="https://lmgyuan.github.io/agentic-model-merging-blog/">
 <meta property="og:image" content="https://lmgyuan.github.io/agentic-model-merging-blog/assets/fig2_32b_2d_pareto_scatter.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Frontier Model Can Efficiently Merge Expert Models">
 <meta name="twitter:description" content="Zero-gradient agentic merging beats MOPD, Off-Policy SFT, static baselines, and every specialist across 8B and 32B scales.">
 <meta name="twitter:image" content="https://lmgyuan.github.io/agentic-model-merging-blog/assets/fig2_32b_2d_pareto_scatter.png">
-<script src="https://distill.pub/template.v2.js"></script>
 
-<d-front-matter>
-  <script type="text/json">{
-    "title": "Frontier Model Can Efficiently Merge Expert Models",
-    "description": "Letting a frontier reasoning agent read FP32 task-vector geometry and program layerwise merge recipes beats multi-teacher distillation, off-policy SFT, static merging, and every active specialist — with zero gradient updates.",
-    "authors": [
-      {"author": "Model Souping Research Team", "authorURL": "https://lmgyuan.github.io/agentic-model-merging-blog/", "affiliations": []}
-    ],
-    "publishedDate": "2026-12-13"
-  }</script>
-</d-front-matter>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]});"></script>
 
 <style>
-  d-byline .byline > div:last-child { display: none; }
-  d-byline .authors-affiliations h3:nth-of-type(2) { visibility: hidden; }
-  d-byline .authors-affiliations h3, d-byline .authors-affiliations p.affiliation { display: none; }
-  d-byline .authors-affiliations p.author { display: inline; margin: 0; font-size: 15px; line-height: 1.6; }
-  d-byline .authors-affiliations p.author a.name { color: #2a78d6; text-decoration: none; }
-  d-byline .authors-affiliations p.author a.name:hover { text-decoration: underline; }
-
-  d-article a { color: #2a78d6; border-bottom: 1px solid rgba(42, 120, 214, 0.35); text-decoration: none; }
-  d-article a:hover { border-bottom-color: #2a78d6; }
-
-  /* TL;DR box — clean Distill academic frame */
-  d-article .tldr-box {
-    background: #f6f8fa;
-    border: 1px solid #dde2e7;
-    border-left: 3.5px solid #1d5ca8;
-    border-radius: 10px;
-    padding: 18px 22px 14px;
-    margin: 10px 0 28px;
-    font-size: 0.96em;
-    line-height: 1.6;
+  :root {
+    --paper: #fcfbf9;
+    --surface: #f5f3ee;
+    --ink: #18181b;
+    --ink-soft: #3f3f46;
+    --muted: #71717a;
+    --rule: #e4e2dc;
+    --rule-strong: #18181b;
+    --accent: #0f766e;
+    --accent-dark: #115e59;
+    --accent-tint: #eefaf8;
+    --serif: "Newsreader", Georgia, Cambria, "Times New Roman", serif;
+    --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   }
-  d-article .tldr-label {
-    font: 700 12px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 16.5px;
+    line-height: 1.72;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Subtle top accent rule */
+  .top-rule {
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent-dark), var(--accent) 55%, #5eead4);
+  }
+
+  /* Shell with sticky left TOC on desktop */
+  .shell {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 52px 28px 96px;
+    display: grid;
+    grid-template-columns: 190px minmax(0, 740px);
+    gap: 56px;
+    align-items: start;
+  }
+
+  /* Left sticky TOC */
+  .toc {
+    position: sticky;
+    top: 36px;
+    font-size: 12.8px;
+    line-height: 1.5;
+  }
+  .toc-title {
+    font-weight: 600;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: #1d5ca8;
-    margin-bottom: 10px;
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 12px;
   }
-  d-article .tldr-box p { margin-bottom: 10px; }
-  d-article .tldr-box ul { margin: 8px 0 4px; padding-left: 20px; }
-  d-article .tldr-box li { margin-bottom: 6px; }
+  .toc ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-left: 1px solid var(--rule);
+  }
+  .toc li { margin: 0; }
+  .toc a {
+    display: block;
+    padding: 5px 0 5px 14px;
+    color: var(--muted);
+    text-decoration: none;
+    border-left: 2px solid transparent;
+    margin-left: -1.5px;
+    transition: color 0.15s, border-color 0.15s;
+  }
+  .toc a:hover, .toc a.active {
+    color: var(--accent-dark);
+    border-left-color: var(--accent);
+    font-weight: 500;
+  }
 
-  /* Teaser 3-card summary grid (matching kohsukeide.github.io card style) */
-  d-article .teaser-grid {
-    grid-column: middle;
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 14px;
-    margin: 18px 0 32px;
-  }
-  d-article .tz-card {
-    background: #f6f8fa;
-    border: 1px solid #dde2e7;
-    border-radius: 10px;
-    padding: 16px 18px 15px;
+  /* Main article column */
+  main { min-width: 0; }
+
+  .meta-row {
     display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-  d-article .tz-card.hl {
-    background: #f3f8fe;
-    border-color: #bfd7f6;
-  }
-  d-article .tz-kicker {
-    font: 600 11.5px/1.2 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-size: 12.5px;
     letter-spacing: 0.04em;
     text-transform: uppercase;
-    color: #59636e;
+    color: var(--muted);
+    margin-bottom: 16px;
   }
-  d-article .tz-card.hl .tz-kicker { color: #1d5ca8; }
-  d-article .tz-num {
-    font: 700 28px/1.15 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
-    color: #1f2328;
-    letter-spacing: -0.6px;
-    font-variant-numeric: tabular-nums;
-    margin-top: 2px;
+  .meta-tag {
+    color: var(--accent-dark);
+    font-weight: 600;
   }
-  d-article .tz-card.hl .tz-num { color: #1d5ca8; }
-  d-article .tz-desc {
-    font: 400 13.5px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
-    color: #4b5360;
-    margin-top: 2px;
+  .meta-dot { color: #d4d4d8; }
+
+  h1 {
+    font-family: var(--serif);
+    font-size: 42px;
+    font-weight: 500;
+    line-height: 1.13;
+    letter-spacing: -0.02em;
+    margin: 0 0 18px;
+    color: var(--ink);
+  }
+  .dek {
+    font-family: var(--serif);
+    font-size: 20px;
+    line-height: 1.5;
+    color: var(--ink-soft);
+    margin: 0 0 28px;
+    font-weight: 400;
   }
 
-  /* Tables — exact Distill rounded framed style */
-  d-article .tbl {
-    grid-column: middle;
-    margin: 22px 0 26px;
-    overflow-x: auto;
+  /* Editorial metric ribbon (hairlines, not boxes) */
+  .ribbon {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    border-top: 1.5px solid var(--rule-strong);
+    border-bottom: 1px solid var(--rule);
+    padding: 18px 0;
+    margin: 0 0 32px;
   }
-  d-article .tbl table {
-    width: auto;
-    max-width: 100%;
-    margin: 0 auto;
-    font-size: 0.87em;
-    line-height: 1.45;
-    border: 1px solid #dde2e7;
-    border-radius: 10px;
-    border-collapse: separate;
-    border-spacing: 0;
-    overflow: hidden;
+  .ribbon-item {
+    padding: 0 14px;
+    border-right: 1px solid var(--rule);
+  }
+  .ribbon-item:first-child { padding-left: 0; }
+  .ribbon-item:last-child { border-right: none; padding-right: 0; }
+  .ribbon-val {
+    font-family: var(--serif);
+    font-size: 29px;
+    font-weight: 600;
+    line-height: 1.1;
+    color: var(--accent-dark);
     font-variant-numeric: tabular-nums;
   }
-  d-article .tbl table thead th {
-    background: #f6f8fa;
-    color: #4b5360;
-    font-weight: 600;
-    font-size: 0.93em;
-    padding: 9px 15px 8px;
-    border-bottom: 1.5px solid #c9cfd6;
-    text-align: center;
-    vertical-align: bottom;
+  .ribbon-lbl {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 5px;
+    line-height: 1.35;
   }
-  d-article .tbl table td {
-    padding: 8px 15px;
-    border-bottom: 1px solid #e3e6ea;
-    text-align: center;
-    vertical-align: middle;
-    color: #1f2328;
+
+  /* Minimalist parchment TL;DR */
+  .tldr {
+    background: var(--surface);
+    border-radius: 6px;
+    padding: 22px 26px 18px;
+    margin: 0 0 38px;
+    border-left: 3px solid var(--accent);
   }
-  d-article .tbl table th:first-child,
-  d-article .tbl table td:first-child { text-align: left; }
-  d-article .tbl table tbody tr:last-child td { border-bottom: none; }
-  d-article .tbl table tr.hl td {
-    color: #1d5ca8;
-    font-weight: 600;
-    background: #f3f8fe;
+  .tldr-head {
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent-dark);
+    margin-bottom: 10px;
   }
-  d-article .tbl-cap {
-    text-align: center;
+  .tldr p { margin: 0 0 10px; font-size: 15.5px; }
+  .tldr ul { margin: 8px 0 0; padding-left: 20px; font-size: 15.2px; }
+  .tldr li { margin-bottom: 7px; }
+
+  /* Section headings */
+  h2 {
+    font-family: var(--serif);
+    font-size: 27px;
+    font-weight: 500;
+    line-height: 1.25;
+    letter-spacing: -0.015em;
+    margin: 50px 0 14px;
+    color: var(--ink);
+    scroll-margin-top: 28px;
+  }
+  h2 .sec-num {
+    font-family: var(--mono);
     font-size: 13px;
-    color: #59636e;
-    margin-top: 8px;
+    color: var(--accent);
+    margin-right: 10px;
+    vertical-align: 3px;
+    font-weight: 500;
+  }
+  h3 {
+    font-family: var(--serif);
+    font-size: 20px;
+    font-weight: 600;
+    margin: 30px 0 10px;
+    color: var(--ink);
+  }
+
+  p { margin: 0 0 17px; color: var(--ink-soft); }
+  strong { color: var(--ink); font-weight: 600; }
+  ul, ol { margin: 0 0 18px; padding-left: 22px; color: var(--ink-soft); }
+  li { margin-bottom: 8px; }
+  a { color: var(--accent-dark); text-decoration: underline; text-decoration-color: rgba(15, 118, 110, 0.35); text-underline-offset: 3px; }
+  a:hover { text-decoration-color: var(--accent-dark); }
+
+  code {
+    font-family: var(--mono);
+    font-size: 0.85em;
+    background: var(--surface);
+    padding: 2px 5px;
+    border-radius: 4px;
+    color: var(--ink);
+  }
+
+  /* Clean loop diagram */
+  .loop-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin: 22px 0 26px;
+  }
+  .loop-step {
+    background: var(--surface);
+    border-top: 2px solid var(--accent);
+    padding: 12px 12px 13px;
+    border-radius: 0 0 4px 4px;
+  }
+  .loop-step .st-n {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--accent-dark);
+    font-weight: 500;
+    margin-bottom: 4px;
+  }
+  .loop-step .st-t {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+    line-height: 1.35;
+  }
+
+  /* Math display */
+  .math-block {
+    margin: 22px 0;
+    padding: 14px 18px;
+    background: #ffffff;
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    overflow-x: auto;
+    text-align: center;
+  }
+
+  /* Classic LaTeX booktabs tables (no outer box!) */
+  .table-wrap {
+    margin: 26px 0 30px;
+    overflow-x: auto;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+    min-width: 520px;
+  }
+  thead th {
+    font-weight: 600;
+    color: var(--ink);
+    border-top: 2px solid var(--rule-strong);
+    border-bottom: 1px solid var(--rule-strong);
+    padding: 9px 10px;
+    text-align: right;
+    background: transparent;
+  }
+  tbody td {
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--rule);
+    text-align: right;
+    color: var(--ink-soft);
+  }
+  th:first-child, td:first-child { text-align: left; }
+  tbody tr:last-child td { border-bottom: 2px solid var(--rule-strong); }
+  tbody tr.hl td {
+    background: var(--accent-tint);
+    color: var(--accent-dark);
+    font-weight: 600;
+  }
+  .table-cap {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 9px;
+    line-height: 1.45;
   }
 
   /* Figures */
-  d-article figure.fig-wide {
-    grid-column: middle;
-    margin: 26px 0 34px;
+  figure {
+    margin: 30px 0 36px;
   }
-  d-article figure.fig-wide img {
+  figure img {
     width: 100%;
     height: auto;
     display: block;
-    border: 1px solid #e3e6ea;
-    border-radius: 10px;
     background: #ffffff;
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    padding: 6px;
     cursor: zoom-in;
+    transition: border-color 0.15s;
   }
-  d-article figure.fig-wide figcaption {
-    margin-top: 10px;
+  figure img:hover { border-color: var(--accent); }
+  figcaption {
     font-size: 13.5px;
+    color: var(--muted);
+    margin-top: 10px;
     line-height: 1.5;
-    color: #59636e;
   }
+  figcaption strong { color: var(--ink); }
 
-  /* Workflow code diagram */
-  d-article .pipe {
-    background: #f6f8fa;
-    border: 1px solid #dde2e7;
-    border-radius: 10px;
-    padding: 14px 18px;
-    font: 13.5px/1.6 Menlo, Consolas, "SF Mono", monospace;
-    color: #1f2328;
-    overflow-x: auto;
-    margin: 18px 0 22px;
+  /* Subtle collapsible share box */
+  details.share-box {
+    margin-top: 40px;
+    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+    padding: 14px 0;
   }
-
-  /* Collapsible deep-dive / Tweet box */
-  d-article details.deepdive {
-    background: #f6f8fa;
-    border: 1px solid #dde2e7;
-    border-radius: 10px;
-    padding: 12px 18px;
-    margin: 22px 0;
-  }
-  d-article details.deepdive summary {
+  details.share-box summary {
     cursor: pointer;
-    font: 600 14.5px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
-    color: #1d5ca8;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--accent-dark);
     list-style: none;
   }
-  d-article details.deepdive summary::before { content: "▸ "; }
-  d-article details.deepdive[open] summary::before { content: "▾ "; }
-  d-article .copy-btn {
-    margin-top: 10px;
-    font: 600 12.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
-    color: #1d5ca8;
-    background: #ffffff;
-    border: 1px solid #bfd7f6;
+  details.share-box summary::before { content: "+ "; font-family: var(--mono); }
+  details.share-box[open] summary::before { content: "− "; }
+  .tweet-body {
+    margin-top: 12px;
+    padding: 14px 16px;
+    background: var(--surface);
     border-radius: 6px;
-    padding: 5px 12px;
+    font-size: 14px;
+    line-height: 1.55;
+    white-space: pre-line;
+    color: var(--ink);
+  }
+  .copy-btn {
+    margin-top: 10px;
+    background: var(--ink);
+    color: #ffffff;
+    border: none;
+    border-radius: 5px;
+    padding: 6px 13px;
+    font-size: 12.5px;
+    font-weight: 500;
     cursor: pointer;
   }
-  d-article .copy-btn:hover { background: #e8f1fc; }
+  .copy-btn:hover { background: var(--accent-dark); }
 
-  /* Click-to-zoom lightbox */
+  footer {
+    margin-top: 44px;
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.55;
+  }
+
+  /* Lightbox */
   .lightbox {
     display: none;
     position: fixed;
     inset: 0;
-    z-index: 9999;
-    background: rgba(15, 23, 42, 0.86);
+    z-index: 999;
+    background: rgba(24, 24, 27, 0.88);
     align-items: center;
     justify-content: center;
     padding: 24px;
@@ -228,213 +402,243 @@
   .lightbox img {
     max-width: 96vw;
     max-height: 92vh;
-    border-radius: 8px;
+    border-radius: 6px;
     background: #ffffff;
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+    padding: 6px;
   }
 
-  @media (max-width: 768px) {
-    d-article .teaser-grid { grid-template-columns: 1fr; }
-    d-article .tbl table th, d-article .tbl table td { padding: 6px 8px; font-size: 12.5px; }
+  @media (max-width: 960px) {
+    .shell { grid-template-columns: 1fr; gap: 0; padding: 32px 20px 72px; }
+    .toc { display: none; }
+  }
+  @media (max-width: 640px) {
+    h1 { font-size: 31px; }
+    .dek { font-size: 17.5px; }
+    .ribbon { grid-template-columns: repeat(2, 1fr); gap: 16px 0; }
+    .ribbon-item:nth-child(2) { border-right: none; }
+    .loop-strip { grid-template-columns: repeat(2, 1fr); }
   }
 </style>
+</head>
+<body>
 
-<d-title>
-  <h1>Frontier Model Can Efficiently Merge Expert Models</h1>
-  <p>Letting a frontier reasoning agent inspect FP32 task-vector geometry and program custom layerwise merge recipes beats multi-teacher distillation, off-policy SFT, static merging, and every active specialist — with zero gradient updates.</p>
-</d-title>
+<div class="top-rule"></div>
 
-<d-byline></d-byline>
+<div class="shell">
+  <aside class="toc" aria-label="Contents">
+    <div class="toc-title">Contents</div>
+    <ul>
+      <li><a href="#tldr">TL;DR</a></li>
+      <li><a href="#framing">1. Problem &amp; Loop</a></li>
+      <li><a href="#study-8b">2. Qwen3-8B Study</a></li>
+      <li><a href="#anatomy">3. Weight Anatomy</a></li>
+      <li><a href="#efficiency">4. FLOPs &amp; H100</a></li>
+      <li><a href="#study-32b">5. Qwen2.5-32B Study</a></li>
+      <li><a href="#ood">6. 8-Bench OOD Audit</a></li>
+      <li><a href="#limitations">7. Limitations</a></li>
+    </ul>
+  </aside>
 
-<d-article>
+  <main>
+    <div class="meta-row">
+      <span class="meta-tag">Research Note</span>
+      <span class="meta-dot">·</span>
+      <span>December 2026</span>
+      <span class="meta-dot">·</span>
+      <span>8–10 min read</span>
+      <span class="meta-dot">·</span>
+      <span>Click any chart to zoom</span>
+    </div>
 
-<div class="tldr-box">
-  <div class="tldr-label">TL;DR</div>
-  <p>Static model merging (<em>Task Arithmetic, TIES, DARE</em>) applies one blind formula to every layer. Multi-teacher training (<em>MOPD, Off-Policy SFT</em>) is adaptive, but expensive. We test <strong>Agentic Weight-Space Merging</strong>: giving a frontier reasoning agent (<code>gpt-6.2-astra</code>) the exact FP32 per-tensor weight geometry of domain specialists plus a strictly held-out validation loop to iteratively program layerwise merge recipes — with <strong>zero gradient updates</strong>.</p>
-  <ul>
-    <li><strong>Simultaneous specialist dominance at both scales:</strong> Beats every active specialist on its own held-out domain simultaneously on both <code>Qwen3-8B</code> and <code>Qwen2.5-32B</code>.</li>
-    <li><strong>Beats full-parameter training on Qwen3-8B:</strong> Scores <strong>1.270</strong> active normalized mean vs. <strong>0.881</strong> Local MOPD (paired 95% CI <strong>+0.389 [+0.244, +0.536]</strong>) and <strong>0.966</strong> Local Off-Policy SFT (<strong>+0.304 [+0.151, +0.452]</strong>).</li>
-    <li><strong>Pareto-dominant efficiency:</strong> Uses <strong>1.87× fewer exact FLOPs</strong> (<code>492.3</code> vs. <code>918.9 PFLOPs</code>) and <strong>3.83× fewer H100-hours</strong> (<code>2.50</code> vs. <code>9.59 h</code>) than Local MOPD.</li>
-    <li><strong>Scales 4× to Qwen2.5-32B:</strong> Two independent agentic loops reach <strong>58.71%</strong> and <strong>57.12%</strong> held-out Olympiad Math + Hard Code macro (<strong>+15.2 pp</strong> over static merging) and <strong>74.01%</strong> across 8 official Qwen2.5 OOD benchmarks.</li>
-  </ul>
-</div>
+    <h1>Frontier Model Can Efficiently Merge Expert Models</h1>
+    <p class="dek">Letting a frontier reasoning agent inspect FP32 task-vector geometry and program custom layerwise merge recipes beats multi-teacher distillation, off-policy SFT, static merging, and every active specialist — with zero gradient updates.</p>
 
-<div class="teaser-grid">
-  <div class="tz-card hl">
-    <div class="tz-kicker">Qwen3-8B · Held-Out Active Mean</div>
-    <div class="tz-num">1.270</div>
-    <div class="tz-desc">vs. 0.881 Local MOPD (+0.389), 0.966 Off-Policy SFT (+0.304), and 0.843 Task Arithmetic ×0.6.</div>
-  </div>
-  <div class="tz-card">
-    <div class="tz-kicker">8B Compute Efficiency</div>
-    <div class="tz-num">1.87× / 3.83×</div>
-    <div class="tz-desc">Fewer exact FLOPs (492 vs. 919 PFLOPs) and fewer H100-hours (2.50 vs. 9.59 h) than Local MOPD.</div>
-  </div>
-  <div class="tz-card hl">
-    <div class="tz-kicker">Qwen2.5-32B · Hard Math + Code</div>
-    <div class="tz-num">58.71%</div>
-    <div class="tz-desc">+16.7 pp over OpenMath, +9.1 pp over OpenCode, +15.2 pp over static merging; 74.01% OOD macro.</div>
-  </div>
-</div>
+    <div class="ribbon">
+      <div class="ribbon-item">
+        <div class="ribbon-val">1.270</div>
+        <div class="ribbon-lbl">8B Held-Out Active Mean (+0.389 vs. MOPD)</div>
+      </div>
+      <div class="ribbon-item">
+        <div class="ribbon-val">3.83×</div>
+        <div class="ribbon-lbl">Less H100 Compute (1.87× Fewer FLOPs)</div>
+      </div>
+      <div class="ribbon-item">
+        <div class="ribbon-val">58.7%</div>
+        <div class="ribbon-lbl">32B Hard Math+Code (+15.2 pp vs. Static)</div>
+      </div>
+      <div class="ribbon-item">
+        <div class="ribbon-val">74.0%</div>
+        <div class="ribbon-lbl">32B 8-Bench OOD (+6.9 pp vs. Avg)</div>
+      </div>
+    </div>
 
-<figure class="fig-wide" id="fig-1">
-  <img src="assets/fig1_hero_active_mean_comparison.png" alt="Qwen3-8B Held-Out Test Comparison" onclick="openLightbox(this.src)">
-  <figcaption><strong>Figure 1.</strong> Held-out test active 3-domain normalized mean on <code>Qwen3-8B</code> (Math, Instruction Following, Science; <code>1.00</code> matches every routed specialist). Agentic Merge (Round 4, zero gradients) surpasses static baselines, full-parameter Local MOPD and Off-Policy SFT, and all three published 5-domain Siye01 reference checkpoints.</figcaption>
-</figure>
+    <section class="tldr" id="tldr">
+      <div class="tldr-head">TL;DR</div>
+      <p>Static model merging (<em>Task Arithmetic, TIES, DARE</em>) applies one blind formula across every layer. Multi-teacher training (<em>MOPD, Off-Policy SFT</em>) adapts to data, but costs substantial compute.</p>
+      <p>We test <strong>Agentic Weight-Space Merging</strong>: giving a frontier reasoning agent (<code>gpt-6.2-astra</code>) the exact FP32 per-tensor weight geometry of domain specialists plus a strictly held-out validation loop to iteratively program custom layerwise merge recipes — with <strong>zero gradient updates</strong>.</p>
+      <ul>
+        <li><strong>Simultaneous specialist dominance at both scales:</strong> Surpasses every active specialist on its own held-out domain on both <code>Qwen3-8B</code> and <code>Qwen2.5-32B</code>.</li>
+        <li><strong>Beats full-parameter training on 8B:</strong> Scores <strong>1.270</strong> active normalized mean vs. <strong>0.881</strong> Local MOPD (paired 95% CI <strong>+0.389 [+0.244, +0.536]</strong>) and <strong>0.966</strong> Local Off-Policy SFT (<strong>+0.304 [+0.151, +0.452]</strong>).</li>
+        <li><strong>Pareto-dominant efficiency:</strong> Uses <strong>1.87× fewer exact FLOPs</strong> (<code>492.3</code> vs. <code>918.9 PFLOPs</code>) and <strong>3.83× fewer H100-hours</strong> (<code>2.50</code> vs. <code>9.59 h</code>) than Local MOPD.</li>
+        <li><strong>Scales 4× to 32B:</strong> Two independent 6-round agentic loops reach <strong>58.71%</strong> and <strong>57.12%</strong> held-out Olympiad Math + Hard Code macro (<strong>+15.2 pp</strong> over static merging) and <strong>74.01%</strong> across 8 official Qwen2.5 OOD benchmarks.</li>
+      </ul>
+    </section>
 
-<h2>1. From Blind Formulas to Weight-Space Programming</h2>
+    <figure id="fig-1">
+      <img src="assets/fig1_hero_active_mean_comparison.png" alt="Qwen3-8B Held-Out Test Comparison" onclick="openLightbox(this.src)">
+      <figcaption><strong>Figure 1.</strong> Held-out test active 3-domain normalized mean on <code>Qwen3-8B</code> (Math, Instruction Following, Science; <code>1.00</code> matches every routed specialist). Agentic Merge (Round 4, zero gradients) surpasses static baselines, full-parameter Local MOPD and Off-Policy SFT, and all three published 5-domain Siye01 reference checkpoints.</figcaption>
+    </figure>
 
-<p>Combining multiple domain specialists trained from a shared base model into a single generalist model usually forces a choice between two imperfect tools. <strong>Static weight merging</strong> (Model Soups, Task Arithmetic, TIES, DARE) is fast and gradient-free, but applies a single formula blindly across every layer and module — ignoring norm imbalances, layerwise alignment peaks, and downstream failure modes such as truncation. <strong>Multi-teacher distillation and post-training</strong> (MOPD, Off-Policy SFT, Multi-Domain RL) adapts to data, but requires heavy GPU compute and still suffers from cross-domain gradient interference.</p>
+    <h2 id="framing"><span class="sec-num">01</span>From Blind Formulas to Weight-Space Programming</h2>
+    <p>Combining multiple domain specialists trained from a shared base model into a single generalist model usually forces a trade-off. <strong>Static weight merging</strong> (Model Soups, Task Arithmetic, TIES, DARE) is fast and gradient-free, but blind: every layer and module receives the same formula, ignoring norm imbalances, layerwise alignment peaks, and downstream failure modes such as truncation. <strong>Multi-teacher distillation and post-training</strong> (MOPD, Off-Policy SFT, Multi-Domain RL) adapts to data, but burns GPU-hours and still faces cross-domain gradient interference.</p>
+    <p>We treat merging as an iterative <strong>weight-space programming</strong> loop. A frontier reasoning agent (<code>gpt-6.2-astra</code> at ultra effort) receives the FP32 per-tensor task-vector geometry $\Delta W_i = W_i - W_{\text{base}}$ alongside validation diagnostics on a strictly benchmark-disjoint split:</p>
 
-<p>Inspired by recent evidence that frontier models can read and edit neural weights directly, we formulate model merging as an iterative <strong>weight-space programming</strong> loop. Rather than hand-tuning global scalars, we give a frontier reasoning agent (<code>gpt-6.2-astra</code> at ultra effort) the complete FP32 per-tensor task-vector geometry <d-math>\Delta W_i = W_i - W_{\text{base}}</d-math> and a strictly benchmark-disjoint validation diagnostic loop:</p>
+    <div class="loop-strip">
+      <div class="loop-step"><div class="st-n">STEP 01</div><div class="st-t">Inspect FP32 tensor geometry ($\Delta W_i$)</div></div>
+      <div class="loop-step"><div class="st-n">STEP 02</div><div class="st-t">Diagnose validation errors &amp; truncations</div></div>
+      <div class="loop-step"><div class="st-n">STEP 03</div><div class="st-t">Program layerwise schedule $\alpha_i(\ell)$</div></div>
+      <div class="loop-step"><div class="st-n">STEP 04</div><div class="st-t">Lock Git SHA &amp; run blind held-out test</div></div>
+    </div>
 
-<div class="pipe">Inspect FP32 Tensor Geometry (ΔWᵢ)  →  Diagnose Validation Errors &amp; Truncations
-                                    ↓
-Commit &amp; Lock Recipe (Git SHA)  ←  Program Layer/Module Schedule αᵢ(ℓ)  →  Blind Held-Out Test</div>
+    <div class="math-block">
+      $$W_{\text{merged}}^{(\ell)} \;=\; W_{\text{base}}^{(\ell)} \;+\; \sum_{i} \alpha_i(\ell)\,\Delta W_i^{(\ell)}$$
+    </div>
 
-<p>At each layer <d-math>\ell</d-math>, the agent programs a custom merge recipe of the form:</p>
+    <p>Each candidate is materialized on CPU in FP32 (cast to BF16) with zero backward passes, and the winning recipe is cryptographically locked before ever touching held-out test benchmarks.</p>
 
-<d-math block>W_{\text{merged}}^{(\ell)} \;=\; W_{\text{base}}^{(\ell)} \;+\; \sum_{i} \alpha_i(\ell)\,\Delta W_i^{(\ell)}</d-math>
+    <h2 id="study-8b"><span class="sec-num">02</span>Study I (Qwen3-8B): Beating MOPD, Off-Policy SFT &amp; Every Specialist</h2>
+    <p>Our controlled three-domain study uses <code>Qwen3-8B</code> and three routed specialists (<code>Siye01/Qwen3-8B-NT-{Math, IF, Science}</code>). Held-out test evaluation covers <strong>Math</strong> (AIME25 + AIME26, 16 draws/item), <strong>IF</strong> (IFBench + IFEval, 1 strict draw/item), <strong>Science</strong> (GPQA Diamond, 8 draws/item), and <strong>Code</strong> (LiveCodeBench v6, 8 draws/item) as an <em>untrained transfer probe</em>. Normalized scores measure $(\text{score} - \text{student}) / (\text{specialist} - \text{student})$ on the same split, with paired 95% intervals from 2,000 within-benchmark item bootstrap resamples (seed 42).</p>
+    <p><strong>Anti-leakage protocol:</strong> The agent searched exclusively on 150 frozen items per domain from <code>LLM-Fusion-Train</code> — strictly disjoint from training prompts, benchmark <code>dev</code>, and benchmark <code>test</code>.</p>
 
-<p>Every candidate is materialized on CPU in FP32 (cast to BF16), evaluated with zero gradient updates, and locked cryptographically before touching held-out test benchmarks.</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Method</th>
+            <th>Math (%)</th>
+            <th>IF (%)</th>
+            <th>Science (%)</th>
+            <th>Code (%)<sup>†</sup></th>
+            <th>Active Mean</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Qwen3-8B (Student)</td><td>17.66</td><td>53.38</td><td>46.31</td><td>25.62</td><td>0.000</td></tr>
+          <tr><td>Own-Domain Specialist</td><td>41.72</td><td>65.30</td><td>56.53</td><td>26.88</td><td>0.635 (Math)</td></tr>
+          <tr><td>Uniform Merge (Static)</td><td>24.38</td><td>55.33</td><td>54.64</td><td>26.41</td><td>0.419</td></tr>
+          <tr><td>Task Arithmetic ×0.6 (Static)</td><td>36.09</td><td>63.35</td><td>55.78</td><td>26.56</td><td>0.843</td></tr>
+          <tr><td>Local MOPD (100 updates, step 75)</td><td>38.59</td><td>63.03</td><td>56.16</td><td>25.16</td><td>0.881</td></tr>
+          <tr><td>Local Off-Policy SFT (curate + 2 ep.)</td><td>42.34</td><td>61.57</td><td>58.43</td><td><strong>29.06</strong></td><td>0.966</td></tr>
+          <tr class="hl"><td>Agentic Merge (Round 4, Ours)</td><td>48.75</td><td>66.28</td><td>60.98</td><td>24.84</td><td>1.270</td></tr>
+        </tbody>
+      </table>
+      <div class="table-cap"><strong>Table 1.</strong> Held-out test accuracy on <code>Qwen3-8B</code>. <sup>†</sup>Code (LCBv6) is excluded from the 3-domain cohort and measures untrained transfer.</div>
+    </div>
 
-<h2>2. Study I (Qwen3-8B): Beating MOPD, Off-Policy SFT, and Every Specialist</h2>
+    <p><strong>Agentic Merge beats every individual specialist on its own domain simultaneously</strong> (+7.03 pp Math, +0.98 pp IF, +4.45 pp Science). Its paired active-mean gain is <strong>+0.389 [+0.244, +0.536]</strong> over Local MOPD (+10.16 pp Math, +3.26 pp IF, +4.83 pp Science) and <strong>+0.304 [+0.151, +0.452]</strong> over Local Off-Policy SFT (+6.41 pp Math, +4.71 pp IF, +2.56 pp Science), while also outperforming all three external 5-domain Siye01 references (<code>1.013–1.075</code>).</p>
 
-<p>We first run a controlled three-domain comparison on <code>Qwen3-8B</code> using the Math, Instruction Following (IF), and Science specialists (<code>Siye01/Qwen3-8B-NT-{Math, IF, Science}</code>). Held-out evaluation covers <strong>Math</strong> (AIME25 + AIME26, 16 draws/item), <strong>IF</strong> (IFBench + IFEval, 1 strict draw/item), <strong>Science</strong> (GPQA Diamond, 8 draws/item), and <strong>Code</strong> (LiveCodeBench v6, 8 draws/item) as an <em>untrained transfer probe</em>.<d-footnote>Normalized domain scores measure <d-math>(\text{score} - \text{student})/(\text{specialist} - \text{student})</d-math> on the same split. Paired 95% confidence intervals resample whole items within each benchmark 2,000 times with seed 42.</d-footnote> Crucially, the agentic search ran <strong>exclusively</strong> on 150 frozen items per domain from <code>LLM-Fusion-Train</code>, strictly disjoint from training prompts, benchmark <code>dev</code>, and benchmark <code>test</code>.</p>
+    <h2 id="anatomy"><span class="sec-num">03</span>Opening the Hood: What the Agent Saw in 399 Tensors</h2>
+    <p>Inspecting the 399-tensor FP32 geometry (<a href="#fig-2">Figure 2</a>) explains why a six-round gradient-free merge outperformed 100 updates of 4×H100 on-policy distillation:</p>
+    <ol>
+      <li><strong>2.1× norm imbalance.</strong> The global $L_2$ norm of IF ($1.483$) is more than double Math ($0.700$), with Science in between ($0.931$). Uniform scaling systematically starves Math.</li>
+      <li><strong>Near-exact orthogonality for IF.</strong> Across all 8.19B parameters, $\cos(\Delta W_{\text{Math}}, \Delta W_{\text{IF}}) = -0.00031$ and $\cos(\Delta W_{\text{IF}}, \Delta W_{\text{Science}}) = +0.00047$ (~50% sign agreement on jointly nonzero coordinates). In Round 4, the agent set <strong>IF = 1.00 across all layers</strong> without harming Math or Science.</li>
+      <li><strong>The Layer-16 hinge.</strong> Unlike IF, $\cos(\Delta W_{\text{Math}}, \Delta W_{\text{Science}})$ is positive throughout and peaks sharply at <strong>Layer 16</strong> ($+0.0327$). Round 4 hinges at Layer 16: keeping Math strong in early reasoning layers (<code>0.95</code>), then tapering Math (<code>0.95 → 0.60</code>) while boosting Science (<code>0.85 → 1.10</code>) into <code>lm_head</code>.</li>
+      <li><strong>Why TIES backfired (Round 6).</strong> Adding TIES sign-consensus to the exact Round 4 schedule crashed train-val Math by <strong>−9.83 pp</strong> (<code>1.023 → 0.853</code>). When task vectors are nearly orthogonal (~50% sign agreement), coordinate-wise sign voting acts as destructive masking on the smaller-norm Math vector.</li>
+    </ol>
 
-<div class="tbl">
-  <table>
-    <thead>
-      <tr>
-        <th>Method</th>
-        <th>Math (%)</th>
-        <th>IF (%)</th>
-        <th>Science (%)</th>
-        <th>Code (%)<sup>†</sup></th>
-        <th>Active Mean</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr><td>Qwen3-8B (Student)</td><td>17.66</td><td>53.38</td><td>46.31</td><td>25.62</td><td>0.000</td></tr>
-      <tr><td>Own-Domain Specialist</td><td>41.72</td><td>65.30</td><td>56.53</td><td>26.88</td><td>0.635 (Math)</td></tr>
-      <tr><td>Uniform Merge (Static)</td><td>24.38</td><td>55.33</td><td>54.64</td><td>26.41</td><td>0.419</td></tr>
-      <tr><td>Task Arithmetic ×0.6 (Static)</td><td>36.09</td><td>63.35</td><td>55.78</td><td>26.56</td><td>0.843</td></tr>
-      <tr><td>Local MOPD (100 updates, step 75)</td><td>38.59</td><td>63.03</td><td>56.16</td><td>25.16</td><td>0.881</td></tr>
-      <tr><td>Local Off-Policy SFT (curate + 2 ep.)</td><td>42.34</td><td>61.57</td><td>58.43</td><td><strong>29.06</strong></td><td>0.966</td></tr>
-      <tr class="hl"><td>Agentic Merge (Round 4, Ours)</td><td>48.75</td><td>66.28</td><td>60.98</td><td>24.84</td><td>1.270</td></tr>
-    </tbody>
-  </table>
-  <div class="tbl-cap"><strong>Table 1.</strong> Held-out test accuracy on <code>Qwen3-8B</code>. <sup>†</sup>Code (LCBv6) is excluded from the 3-domain cohort and measures untrained transfer.</div>
-</div>
+    <figure id="fig-2">
+      <img src="assets/fig4_weight_geometry_and_r4_schedule.png" alt="399-Tensor Weight Geometry and Round 4 Schedule" onclick="openLightbox(this.src)">
+      <figcaption><strong>Figure 2.</strong> Per-layer FP32 task-vector $L_2$ norms (top), pairwise cosines showing orthogonal IF and the Layer-16 Math–Science alignment peak (middle), and the Round 4 layerwise schedule discovered by the agent (bottom).</figcaption>
+    </figure>
 
-<p>On frozen test items, <strong>Agentic Merge beats every individual specialist on its own domain simultaneously</strong> (+7.03 pp over the Math specialist, +0.98 pp over the IF specialist, +4.45 pp over the Science specialist). Against full-parameter training baselines, its paired active-mean advantage is <strong>+0.389 [+0.244, +0.536]</strong> over Local MOPD (+10.16 pp Math, +3.26 pp IF, +4.83 pp Science) and <strong>+0.304 [+0.151, +0.452]</strong> over Local Off-Policy SFT (+6.41 pp Math, +4.71 pp IF, +2.56 pp Science).</p>
+    <h2 id="efficiency"><span class="sec-num">04</span>Efficiency: Exact Algorithmic FLOPs &amp; H100-Hours</h2>
+    <p>We compute exact per-sequence FLOPs directly from the archived prompt and completion token logs ($N_{\text{active}} = 7.568\text{B}$ excluding <code>embed_tokens</code>, $L = 36$, $d = 4096$), accounting for both linear projections and quadratic causal attention:</p>
 
-<h2>3. Opening the Hood: What the Agent Saw in 399 Tensors</h2>
+    <div class="math-block">
+      $$\text{FLOPs}_{\text{fwd}}(s) = 2 N_{\text{active}} s + 2 L d s^2, \qquad \text{FLOPs}_{\text{train}}(s) = 6 N_{\text{active}} s + 6 L d s^2$$
+    </div>
 
-<p>Why did a six-round gradient-free merge outperform 100 updates of 4×H100 on-policy distillation? Inspecting the 399-tensor FP32 geometry (<a href="#fig-2">Figure 2</a>) reveals four concrete mechanisms:</p>
+    <p>Each MOPD rollout requires student rollout forward ($2N$), frozen teacher forward ($2N$), and student forward/backward ($6N$), totaling $10 N_{\text{active}} s + 10 L d s^2$. All FLOPs and H100-hours measure local <code>Qwen3-8B</code> compute; the 6 external frontier proposer API calls (<code>gpt-6.2-astra</code>) are accounted separately.</p>
 
-<ol>
-  <li><strong>2.1× norm imbalance.</strong> The global task-vector <d-math>L_2</d-math> norm of IF (<d-math>1.483</d-math>) is more than double Math (<d-math>0.700</d-math>), with Science in between (<d-math>0.931</d-math>). Uniform scaling systematically under-weights Math.</li>
-  <li><strong>Near-exact orthogonality for IF.</strong> Across all 8.19B parameters, <d-math>\cos(\Delta W_{\text{Math}}, \Delta W_{\text{IF}}) = -0.00031</d-math> and <d-math>\cos(\Delta W_{\text{IF}}, \Delta W_{\text{Science}}) = +0.00047</d-math> (~50% sign agreement on jointly nonzero coordinates). In Round 4, the agent set <strong>IF = 1.00 across all layers</strong> without degrading Math or Science.</li>
-  <li><strong>The Layer-16 hinge.</strong> Unlike IF, <d-math>\cos(\Delta W_{\text{Math}}, \Delta W_{\text{Science}})</d-math> is positive throughout and peaks sharply at <strong>Layer 16</strong> (<d-math>+0.0327</d-math>). The winning Round 4 recipe hinges right at Layer 16: keeping Math strong in early reasoning layers (<code>0.95</code>), then tapering Math (<code>0.95 → 0.60</code>) while ramping Science (<code>0.85 → 1.10</code>) into <code>lm_head</code>.</li>
-  <li><strong>Why TIES backfired (Round 6).</strong> Adding TIES sign-consensus to the exact Round 4 schedule dropped train-validation Math by <strong>−9.83 pp</strong> (<code>1.023 → 0.853</code> normalized mean). Because orthogonal vectors disagree in sign half the time by chance, coordinate-wise sign voting acts as destructive masking on the smaller-norm Math vector.</li>
-</ol>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Method</th>
+            <th>Grad. Updates</th>
+            <th>Exact PFLOPs</th>
+            <th>Measured H100-hrs</th>
+            <th>Held-Out Active Mean</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Static Merge (Task Arith ×0.6)</td><td>0</td><td>~0.000025</td><td>0.00 h</td><td>0.843</td></tr>
+          <tr class="hl"><td>Agentic Merge (6 rounds, Ours)</td><td>0</td><td>492.3 (349 thru R4)</td><td>2.50 h</td><td>1.270</td></tr>
+          <tr><td>Local Off-Policy SFT (curate + 2 ep.)</td><td>300 steps</td><td>556.3</td><td>3.98 h</td><td>0.966</td></tr>
+          <tr><td>Local MOPD (100 updates)</td><td>100 updates</td><td>918.9</td><td>9.59 h</td><td>0.881</td></tr>
+        </tbody>
+      </table>
+      <div class="table-cap"><strong>Table 2.</strong> Exact local <code>Qwen3-8B</code> compute and held-out test performance across merging and training baselines.</div>
+    </div>
 
-<figure class="fig-wide" id="fig-2">
-  <img src="assets/fig4_weight_geometry_and_r4_schedule.png" alt="399-Tensor Weight Geometry and Round 4 Schedule" onclick="openLightbox(this.src)">
-  <figcaption><strong>Figure 2.</strong> Per-layer FP32 task-vector <d-math>L_2</d-math> norms (top), pairwise cosines showing orthogonal IF and the Layer-16 Math–Science alignment peak (middle), and the Round 4 layerwise schedule discovered by the agent (bottom).</figcaption>
-</figure>
+    <figure id="fig-3">
+      <img src="assets/fig5_compute_pareto_frontier.png" alt="Dual FLOPs and H100-Hours Pareto Frontier" onclick="openLightbox(this.src)">
+      <figcaption><strong>Figure 3.</strong> Dual compute–performance Pareto frontier on <code>Qwen3-8B</code>. Agentic Merge strictly dominates both algorithmic FLOPs (1.87× fewer than MOPD, 1.13× fewer than Off-Policy SFT) and measured H100-hours (3.83× faster than MOPD, 1.59× faster than Off-Policy SFT).</figcaption>
+    </figure>
 
-<h2>4. Efficiency: Exact Algorithmic FLOPs and Measured H100-Hours</h2>
+    <h2 id="study-32b"><span class="sec-num">05</span>Study II (Qwen2.5-32B): Scaling 4× to Frontier Specialists</h2>
+    <p>To test whether agentic merging holds at 32B scale on harder reasoning benchmarks, we merged <code>nvidia/OpenMath-Nemotron-32B</code> and <code>nvidia/OpenCodeReasoning-1.1-32B</code> (base: <code>Qwen2.5-32B</code>) and evaluated on held-out <strong>Olympiad Math</strong> (AIME 2025 + HMMT) and <strong>Hard Code</strong> (LiveCodeBench v5 Medium/Hard, 32,768-token thinking cap). Two independent 6-round agentic loops — <em>Loop A</em> (<code>llm_round_06</code>, selectively damping 129 mid/late MLP tensors) and <em>Loop B</em> (<code>llm_general_round_05</code>) — both discovered super-additive recipes.</p>
 
-<p>To measure efficiency independently of hardware and framework utilization, we compute exact per-sequence FLOPs directly from the archived prompt and completion token logs on <code>n1-3</code> (<d-math>N_{\text{active}} = 7.568\text{B}</d-math> excluding <code>embed_tokens</code>, <d-math>L = 36</d-math>, <d-math>d = 4096</d-math>), accounting for both linear projections and quadratic causal attention:</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Model</th>
+            <th>Hard Math (%)</th>
+            <th>Hard Code (%)</th>
+            <th>2-Dom Macro</th>
+            <th>Norm. Score</th>
+            <th>8-Bench OOD</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Qwen2.5-32B-Instruct</td><td>6.67</td><td>4.55</td><td>5.61%</td><td>0.000</td><td>76.13%</td></tr>
+          <tr><td>OpenMath-Nemotron-32B</td><td>41.67</td><td>16.67</td><td>29.17%</td><td>0.633</td><td>67.47%</td></tr>
+          <tr><td>OpenCodeReasoning-32B</td><td>13.33</td><td>50.00</td><td>31.67%</td><td>0.595</td><td>70.56%</td></tr>
+          <tr><td>Static Param Avg</td><td>40.00</td><td>46.97</td><td>43.48%</td><td>0.943</td><td>67.07%</td></tr>
+          <tr><td>Static Task Arith λ=0.70 (dev-best)</td><td>50.00</td><td>36.36</td><td>43.18%</td><td>0.969</td><td>69.41%</td></tr>
+          <tr class="hl"><td>Agentic Loop B (General R5, Ours)</td><td>56.67</td><td>57.58</td><td>57.12%</td><td>1.295</td><td>—</td></tr>
+          <tr class="hl"><td>Agentic Loop A (R6 Winner, Ours)</td><td>58.33</td><td>59.09</td><td>58.71%</td><td>1.338</td><td>74.01%</td></tr>
+        </tbody>
+      </table>
+      <div class="table-cap"><strong>Table 3.</strong> Held-out hard test accuracy and official 8-benchmark OOD macro on <code>Qwen2.5-32B</code>.</div>
+    </div>
 
-<d-math block>\text{FLOPs}_{\text{fwd}}(s) = 2 N_{\text{active}} s + 2 L d s^2, \qquad \text{FLOPs}_{\text{train}}(s) = 6 N_{\text{active}} s + 6 L d s^2</d-math>
+    <figure id="fig-4">
+      <img src="assets/fig2_32b_2d_pareto_scatter.png" alt="Qwen2.5-32B 2D Specialist Dominance Scatter" onclick="openLightbox(this.src)">
+      <figcaption><strong>Figure 4.</strong> Held-out Math vs. Code accuracy on <code>Qwen2.5-32B</code>. Both static baselines remain outside the specialist-dominance quadrant; both independent agentic loops break deep inside it (+16.7 pp over OpenMath, +9.1 pp over OpenCode, +15.2 pp macro over the best static merge).</figcaption>
+    </figure>
 
-<p>Each MOPD rollout incurs student rollout forward (<d-math>2N</d-math>), frozen teacher forward (<d-math>2N</d-math>), and student forward/backward (<d-math>6N</d-math>), totaling <d-math>10 N_{\text{active}} s + 10 L d s^2</d-math>.<d-footnote>All FLOPs and H100-hour figures account for local <code>Qwen3-8B</code> compute. The six external frontier proposer API calls (<code>gpt-6.2-astra</code>) are closed-API overhead and reported separately.</d-footnote></p>
+    <h2 id="ood"><span class="sec-num">06</span>Broad Generalization: 8-Benchmark Official Qwen2.5 OOD Audit</h2>
+    <p>Across <strong>8 official Qwen2.5 release benchmarks</strong> (724 frozen prompts: MMLU-Redux, MMLU-Pro, GSM8K, MATH-500, HumanEval, MBPP, IFEval, and LiveBench-Reasoning), <code>llm_round_06</code> scores <strong>74.01%</strong> OOD macro — beating Static Param Avg (<strong>67.07%</strong>, +6.94 pp), Static Task Arithmetic (<strong>69.41%</strong>, +4.60 pp), OpenMath (<strong>67.47%</strong>), and OpenCode (<strong>70.56%</strong>), while hitting <strong>95.0% MATH-500</strong>, <strong>93.8% MBPP</strong>, and <strong>51.3% LiveBench-Reasoning</strong>.</p>
 
-<div class="tbl">
-  <table>
-    <thead>
-      <tr>
-        <th>Method</th>
-        <th>Gradient Updates</th>
-        <th>Exact Algorithmic Compute</th>
-        <th>Measured H100-Hours</th>
-        <th>Held-Out Active Mean</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr><td>Static Merge (Task Arith ×0.6)</td><td>0</td><td>~0.000025 PFLOPs</td><td>0.00 h</td><td>0.843</td></tr>
-      <tr class="hl"><td>Agentic Merge (6 rounds, Ours)</td><td>0</td><td>492.3 PFLOPs (349 thru R4)</td><td>2.50 h</td><td>1.270</td></tr>
-      <tr><td>Local Off-Policy SFT (curate + 2 ep.)</td><td>300 steps</td><td>556.3 PFLOPs</td><td>3.98 h</td><td>0.966</td></tr>
-      <tr><td>Local MOPD (100 updates)</td><td>100 updates</td><td>918.9 PFLOPs</td><td>9.59 h</td><td>0.881</td></tr>
-    </tbody>
-  </table>
-  <div class="tbl-cap"><strong>Table 2.</strong> Exact local <code>Qwen3-8B</code> compute and held-out test performance across merging and training baselines.</div>
-</div>
+    <figure id="fig-5">
+      <img src="assets/fig4_32b_ood_8bench_audit.png" alt="Qwen2.5-32B Official 8-Benchmark OOD Audit" onclick="openLightbox(this.src)">
+      <figcaption><strong>Figure 5.</strong> Official 8-benchmark Qwen2.5 OOD audit (724 frozen prompts). Agentic Merge preserves broad generalization substantially better than static merging.</figcaption>
+    </figure>
 
-<figure class="fig-wide" id="fig-3">
-  <img src="assets/fig5_compute_pareto_frontier.png" alt="Dual FLOPs and H100-Hours Pareto Frontier" onclick="openLightbox(this.src)">
-  <figcaption><strong>Figure 3.</strong> Dual compute–performance Pareto frontier on <code>Qwen3-8B</code>. Agentic Merge strictly dominates both algorithmic FLOPs (1.87× fewer than MOPD, 1.13× fewer than Off-Policy SFT) and measured H100-hours (3.83× faster than MOPD, 1.59× faster than Off-Policy SFT).</figcaption>
-</figure>
+    <h2 id="limitations"><span class="sec-num">07</span>Limitations &amp; Takeaway</h2>
+    <ul>
+      <li><strong>Donor-pool ceiling on 32B IFEval.</strong> Neither 32B donor was trained for strict instruction following (OpenMath 26.3% IFEval, OpenCode 43.8%), so <code>llm_round_06</code> inherits low strict IFEval (31.3% vs. 72.5% Instruct). Study I demonstrates that when an orthogonal IF specialist is included, Agentic Merge surpasses the IF specialist (66.3% vs. 65.3%).</li>
+      <li><strong>Untrained domain transfer.</strong> On <code>Qwen3-8B</code>, Agentic Merge stayed flat on excluded <code>LCBv6</code> (24.8% vs. 25.6% base), whereas Off-Policy SFT lifted <code>LCBv6</code> to 29.1%.</li>
+      <li><strong>In-progress baselines.</strong> Matched full-parameter Multi-Domain GRPO (8B) and 32B Off-Policy SFT are currently running and will be appended upon completion.</li>
+    </ul>
 
-<h2>5. Study II (Qwen2.5-32B): Scaling 4× to Frontier Specialists</h2>
+    <p><strong>Takeaway.</strong> Weight space does not have to remain a write-only black box for SGD. Even with <strong>zero gradient updates</strong>, letting a frontier model inspect tensor geometry, diagnose validation failures, and program layerwise recipes turns model merging into a super-additive, compute-efficient post-training primitive across both 8B and 32B scales.</p>
 
-<p>To test whether agentic merging scales to frontier 32B reasoning models, we merged <code>nvidia/OpenMath-Nemotron-32B</code> and <code>nvidia/OpenCodeReasoning-1.1-32B</code> (common ancestor <code>Qwen2.5-32B</code>) and evaluated on held-out <strong>Olympiad Math</strong> (AIME 2025 + HMMT) and <strong>Hard Code</strong> (LiveCodeBench v5 Medium/Hard, 32,768-token thinking cap). We ran <strong>two independent 6-round agentic loops</strong>: <em>Loop A</em> (<code>llm_round_06</code>, whose decisive Round 6 breakthrough selectively damped 129 middle and late MLP tensors) and <em>Loop B</em> (<code>llm_general_round_05</code>, a general-capability-aware loop).</p>
-
-<div class="tbl">
-  <table>
-    <thead>
-      <tr>
-        <th>Model</th>
-        <th>Hard Math (%)</th>
-        <th>Hard Code (%)</th>
-        <th>2-Dom Macro</th>
-        <th>Norm. Score</th>
-        <th>8-Bench OOD</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr><td>Qwen2.5-32B-Instruct</td><td>6.67</td><td>4.55</td><td>5.61%</td><td>0.000</td><td>76.13%</td></tr>
-      <tr><td>OpenMath-Nemotron-32B</td><td>41.67</td><td>16.67</td><td>29.17%</td><td>0.633</td><td>67.47%</td></tr>
-      <tr><td>OpenCodeReasoning-32B</td><td>13.33</td><td>50.00</td><td>31.67%</td><td>0.595</td><td>70.56%</td></tr>
-      <tr><td>Static Param Avg</td><td>40.00</td><td>46.97</td><td>43.48%</td><td>0.943</td><td>67.07%</td></tr>
-      <tr><td>Static Task Arith λ=0.70 (dev-best)</td><td>50.00</td><td>36.36</td><td>43.18%</td><td>0.969</td><td>69.41%</td></tr>
-      <tr class="hl"><td>Agentic Loop B (General R5, Ours)</td><td>56.67</td><td>57.58</td><td>57.12%</td><td>1.295</td><td>—</td></tr>
-      <tr class="hl"><td>Agentic Loop A (R6 Winner, Ours)</td><td>58.33</td><td>59.09</td><td>58.71%</td><td>1.338</td><td>74.01%</td></tr>
-    </tbody>
-  </table>
-  <div class="tbl-cap"><strong>Table 3.</strong> Held-out hard test accuracy and official 8-benchmark OOD macro on <code>Qwen2.5-32B</code>.</div>
-</div>
-
-<figure class="fig-wide" id="fig-4">
-  <img src="assets/fig2_32b_2d_pareto_scatter.png" alt="Qwen2.5-32B 2D Specialist Dominance Scatter" onclick="openLightbox(this.src)">
-  <figcaption><strong>Figure 4.</strong> Held-out Math vs. Code accuracy on <code>Qwen2.5-32B</code>. Both static baselines remain outside the specialist-dominance quadrant; both independent agentic loops break deep inside it (+16.7 pp over OpenMath, +9.1 pp over OpenCode, +15.2 pp macro over the best static merge).</figcaption>
-</figure>
-
-<h3>Broad Generalization: 8-Benchmark Official Qwen2.5 OOD Audit</h3>
-
-<p>To check for overfitting to Hard Math and Code, we evaluated across <strong>8 official Qwen2.5 release benchmarks</strong> (724 frozen prompts spanning MMLU-Redux, MMLU-Pro, GSM8K, MATH-500, HumanEval, MBPP, IFEval, and LiveBench-Reasoning). As shown in <a href="#fig-5">Figure 5</a>, <code>llm_round_06</code> achieves <strong>74.01%</strong> OOD macro — outperforming Static Param Avg (<strong>67.07%</strong>, +6.94 pp), Static Task Arithmetic (<strong>69.41%</strong>, +4.60 pp), OpenMath (<strong>67.47%</strong>), and OpenCode (<strong>70.56%</strong>), while hitting <strong>95.0% MATH-500</strong>, <strong>93.8% MBPP</strong>, and <strong>51.3% LiveBench-Reasoning</strong>.</p>
-
-<figure class="fig-wide" id="fig-5">
-  <img src="assets/fig4_32b_ood_8bench_audit.png" alt="Qwen2.5-32B Official 8-Benchmark OOD Audit" onclick="openLightbox(this.src)">
-  <figcaption><strong>Figure 5.</strong> Official 8-benchmark Qwen2.5 OOD audit (724 frozen prompts). Agentic Merge preserves broad generalization substantially better than static merging.</figcaption>
-</figure>
-
-<h2>6. Limitations &amp; Ongoing Work</h2>
-
-<ul>
-  <li><strong>Donor-pool ceiling on 32B IFEval.</strong> Neither 32B donor was trained for strict instruction following (OpenMath 26.3% IFEval, OpenCode 43.8%), so <code>llm_round_06</code> inherits low strict IFEval (31.3% vs. 72.5% Instruct). Study I demonstrates that when an orthogonal IF specialist is present, Agentic Merge surpasses the IF specialist (66.3% vs. 65.3%).</li>
-  <li><strong>Untrained domain transfer.</strong> On <code>Qwen3-8B</code>, Agentic Merge remained flat on excluded <code>LCBv6</code> (24.8% vs. 25.6% base), whereas Off-Policy SFT lifted <code>LCBv6</code> to 29.1%.</li>
-  <li><strong>In-progress baselines.</strong> Matched full-parameter Multi-Domain GRPO (8B) and 32B Off-Policy SFT are currently running and will be added upon completion.</li>
-</ul>
-
-<p><strong>Takeaway.</strong> Weight space does not have to remain a write-only black box for SGD. Even with <strong>zero gradient updates</strong>, letting a frontier model inspect tensor geometry, diagnose validation failures, and program layerwise recipes turns model merging into a super-additive, compute-efficient post-training primitive across both 8B and 32B scales.</p>
-
-<details class="deepdive">
-  <summary>Ready-to-post X / Twitter summary (click to expand &amp; copy)</summary>
-  <div id="tweet-text" style="margin-top: 12px; font-size: 14px; line-height: 1.55; white-space: pre-line; color: #1f2328;">Frontier Model Can Efficiently Merge Expert Models — with zero gradient updates.
+    <details class="share-box">
+      <summary>Ready-to-post X / Twitter summary</summary>
+      <div class="tweet-body" id="tweet-text">Frontier Model Can Efficiently Merge Expert Models — with zero gradient updates.
 
 We let a frontier reasoning agent inspect the FP32 weight geometry of specialist LLMs and program its own layerwise merge recipes across BOTH Qwen3-8B and Qwen2.5-32B:
 
@@ -444,15 +648,14 @@ We let a frontier reasoning agent inspect the FP32 weight geometry of specialist
 
 Read the full write-up (8-min read) 👇
 https://lmgyuan.github.io/agentic-model-merging-blog/</div>
-  <button class="copy-btn" onclick="copyTweet()">Copy Tweet</button>
-</details>
+      <button class="copy-btn" onclick="copyTweet()">Copy Tweet</button>
+    </details>
 
-</d-article>
-
-<d-appendix>
-  <h3>Reproducibility &amp; Verification</h3>
-  <p>Every reported benchmark accuracy, paired bootstrap interval, token count, FLOPs figure, and H100-hour allocation is programmatically extracted from SHA-256-verified JSON/JSONL evaluation receipts across our controlled <code>Qwen3-8B</code> (Tailscale H100) and <code>Qwen2.5-32B</code> (PlusLab H100) studies. Click any figure above to inspect it at full 300-DPI resolution.</p>
-</d-appendix>
+    <footer>
+      <strong>Verification.</strong> Every benchmark score, paired bootstrap interval, token count, FLOPs figure, and H100-hour allocation is programmatically extracted from SHA-256-verified JSON/JSONL evaluation receipts across our controlled <code>Qwen3-8B</code> and <code>Qwen2.5-32B</code> studies.
+    </footer>
+  </main>
+</div>
 
 <div class="lightbox" id="lightbox" onclick="closeLightbox()">
   <img id="lightbox-img" src="" alt="Zoomed figure">
@@ -467,6 +670,7 @@ function closeLightbox() {
   document.getElementById('lightbox').classList.remove('open');
 }
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
+
 function copyTweet() {
   const txt = document.getElementById('tweet-text').innerText.trim();
   navigator.clipboard.writeText(txt).then(() => {
@@ -475,4 +679,18 @@ function copyTweet() {
     setTimeout(() => btn.textContent = 'Copy Tweet', 1800);
   });
 }
+
+// Highlight active section in sticky left TOC
+const tocLinks = Array.from(document.querySelectorAll('.toc a'));
+const sections = tocLinks.map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      tocLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + entry.target.id));
+    }
+  });
+}, { rootMargin: '-20% 0px -70% 0px' });
+sections.forEach(s => obs.observe(s));
 </script>
+</body>
+</html>
