@@ -454,13 +454,13 @@
         <li><strong>Simultaneous specialist dominance at both scales:</strong> Surpasses every active specialist on its own held-out domain on both <code>Qwen3-8B</code> and <code>Qwen2.5-32B</code>.</li>
         <li><strong>Beats full-parameter training on 8B:</strong> Scores <strong>1.270</strong> active normalized mean vs. <strong>0.881</strong> Local MOPD (paired 95% CI <strong>+0.389 [+0.244, +0.536]</strong>) and <strong>0.966</strong> Local Off-Policy SFT (<strong>+0.304 [+0.151, +0.452]</strong>).</li>
         <li><strong>Pareto-dominant efficiency:</strong> Uses <strong>1.87× fewer exact FLOPs</strong> (<code>492.3</code> vs. <code>918.9 PFLOPs</code>) and <strong>3.83× fewer H100-hours</strong> (<code>2.50</code> vs. <code>9.59 h</code>) than Local MOPD.</li>
-        <li><strong>Scales 4× to 32B:</strong> Two independent 6-round agentic loops reach <strong>58.71%</strong> and <strong>57.12%</strong> held-out Olympiad Math + Hard Code macro (<strong>+15.2 pp</strong> over static merging) and <strong>74.01%</strong> across 8 official Qwen2.5 OOD benchmarks.</li>
+        <li><strong>Scales 4× to 32B:</strong> Reaches <strong>57.12%</strong> held-out Olympiad Math + Hard Code macro (<strong>+15.0 pp</strong> over OpenMath, <strong>+7.6 pp</strong> over OpenCode, <strong>+13.6 pp</strong> over static merging) while scoring <strong>77.12%</strong> across 8 official Qwen2.5 OOD benchmarks — even surpassing <code>Qwen2.5-32B-Instruct</code> (<strong>75.97%</strong>).</li>
       </ul>
     </section>
 
     <figure id="fig-1">
       <img src="assets/fig1_hero_active_mean_comparison.png" alt="Held-Out Test Accuracy Across Qwen3-8B and Qwen2.5-32B" onclick="openLightbox(this.src)">
-      <figcaption><strong>Figure 1.</strong> Held-out test accuracy (%) across both scales. <em>Top (Qwen3-8B):</em> Agentic Merge (deep teal, zero gradients) surpasses the base model, every single-domain specialist on its own domain, static merging baselines, Local MOPD, and Local Off-Policy SFT. <em>Bottom (Qwen2.5-32B):</em> Both independent Agentic Merge loops surpass both 32B specialists and static merges on Hard Math and Hard Code, while preserving 74.0% accuracy across 8 unseen Qwen2.5 benchmarks.</figcaption>
+      <figcaption><strong>Figure 1.</strong> Held-out test accuracy (%) across both scales. <em>Top (Qwen3-8B):</em> Agentic Merge (deep teal, zero gradients) surpasses the base model, every single-domain specialist on its own domain, static merging baselines, Local MOPD, and Local Off-Policy SFT. <em>Bottom (Qwen2.5-32B):</em> Agentic Merge (general-prompt recipe) surpasses both 32B specialists and static merges on Hard Math and Hard Code, and achieves 77.1% across 8 official Qwen2.5 OOD benchmarks — exceeding even <code>Qwen2.5-32B-Instruct</code> (76.0%).</figcaption>
     </figure>
 
     <h2 id="framing"><span class="sec-num">01</span>From Blind Formulas to Weight-Space Programming</h2>
@@ -561,7 +561,7 @@
     </figure>
 
     <h2 id="study-32b"><span class="sec-num">05</span>Study II (Qwen2.5-32B): Scaling 4× to Frontier Specialists</h2>
-    <p>To test whether agentic merging holds at 32B scale on harder reasoning benchmarks, we merged <code>nvidia/OpenMath-Nemotron-32B</code> and <code>nvidia/OpenCodeReasoning-1.1-32B</code> (base: <code>Qwen2.5-32B</code>) and evaluated on held-out <strong>Olympiad Math</strong> (AIME 2025 + HMMT) and <strong>Hard Code</strong> (LiveCodeBench v5 Medium/Hard, 32,768-token thinking cap). Two independent 6-round agentic loops — <em>Loop A</em> (<code>llm_round_06</code>, selectively damping 129 mid/late MLP tensors) and <em>Loop B</em> (<code>llm_general_round_05</code>) — both discovered super-additive recipes.</p>
+    <p>To test whether agentic merging holds at 32B scale on harder reasoning benchmarks, we merged <code>nvidia/OpenMath-Nemotron-32B</code> and <code>nvidia/OpenCodeReasoning-1.1-32B</code> (base: <code>Qwen2.5-32B</code>) and evaluated on held-out <strong>Olympiad Math</strong> (AIME 2025 + HMMT) and <strong>Hard Code</strong> (LiveCodeBench v5 Medium/Hard, 32,768-token thinking cap). Using a general-capability-aware 6-round search, <code>GPT-6.2 with Codex</code> discovered a surgical parent-aware recipe (<code>I + 0.75(I − B) + a(M − B) + b(C − I)</code>) that strengthens Math in middle MLPs (layers 16–47), tapers late layers (48–63), and blends <strong>1,409 indentation-token output rows</strong> 75% toward Code to eliminate mixed-indentation failures.</p>
 
     <div class="table-wrap">
       <table>
@@ -576,13 +576,12 @@
           </tr>
         </thead>
         <tbody>
-          <tr><td>Qwen2.5-32B-Instruct</td><td>6.67</td><td>4.55</td><td>5.61%</td><td>0.000</td><td>76.13%</td></tr>
+          <tr><td>Qwen2.5-32B-Instruct</td><td>6.67</td><td>4.55</td><td>5.61%</td><td>0.000</td><td>75.97%</td></tr>
           <tr><td>OpenMath-Nemotron-32B</td><td>41.67</td><td>16.67</td><td>29.17%</td><td>0.633</td><td>67.47%</td></tr>
           <tr><td>OpenCodeReasoning-32B</td><td>13.33</td><td>50.00</td><td>31.67%</td><td>0.595</td><td>70.56%</td></tr>
           <tr><td>Static Param Avg</td><td>40.00</td><td>46.97</td><td>43.48%</td><td>0.943</td><td>67.07%</td></tr>
           <tr><td>Static Task Arith λ=0.70 (dev-best)</td><td>50.00</td><td>36.36</td><td>43.18%</td><td>0.969</td><td>69.41%</td></tr>
-          <tr class="hl"><td>Agentic Loop B (General R5, Ours)</td><td>56.67</td><td>57.58</td><td>57.12%</td><td>1.295</td><td>—</td></tr>
-          <tr class="hl"><td>Agentic Loop A (R6 Winner, Ours)</td><td>58.33</td><td>59.09</td><td>58.71%</td><td>1.338</td><td>74.01%</td></tr>
+          <tr class="hl"><td>Agentic Merge (Ours)</td><td>56.67</td><td>57.58</td><td>57.12%</td><td>1.295</td><td>77.12%</td></tr>
         </tbody>
       </table>
       <div class="table-cap"><strong>Table 3.</strong> Held-out hard test accuracy and official 8-benchmark OOD macro on <code>Qwen2.5-32B</code>.</div>
@@ -590,20 +589,20 @@
 
     <figure id="fig-4">
       <img src="assets/fig2_32b_2d_pareto_scatter.png" alt="Qwen2.5-32B 2D Specialist Dominance Scatter" onclick="openLightbox(this.src)">
-      <figcaption><strong>Figure 4.</strong> Held-out Math vs. Code accuracy on <code>Qwen2.5-32B</code>. Both static baselines remain outside the specialist-dominance quadrant; both independent agentic loops break deep inside it (+16.7 pp over OpenMath, +9.1 pp over OpenCode, +15.2 pp macro over the best static merge).</figcaption>
+      <figcaption><strong>Figure 4.</strong> Held-out Math vs. Code accuracy on <code>Qwen2.5-32B</code>. Both static baselines remain outside the specialist-dominance quadrant; Agentic Merge breaks deep inside it (+15.0 pp over OpenMath, +7.6 pp over OpenCode, +13.6 pp macro over the best static merge).</figcaption>
     </figure>
 
     <h2 id="ood"><span class="sec-num">06</span>Broad Generalization: 8-Benchmark Official Qwen2.5 OOD Audit</h2>
-    <p>Across <strong>8 official Qwen2.5 release benchmarks</strong> (724 frozen prompts: MMLU-Redux, MMLU-Pro, GSM8K, MATH-500, HumanEval, MBPP, IFEval, and LiveBench-Reasoning), <code>llm_round_06</code> scores <strong>74.01%</strong> OOD macro — beating Static Param Avg (<strong>67.07%</strong>, +6.94 pp), Static Task Arithmetic (<strong>69.41%</strong>, +4.60 pp), OpenMath (<strong>67.47%</strong>), and OpenCode (<strong>70.56%</strong>), while hitting <strong>95.0% MATH-500</strong>, <strong>93.8% MBPP</strong>, and <strong>51.3% LiveBench-Reasoning</strong>.</p>
+    <p>Across <strong>8 official Qwen2.5 release benchmarks</strong> (724 frozen prompts: MMLU-Redux, MMLU-Pro, GSM8K, MATH-500, HumanEval, MBPP, IFEval, and LiveBench-Reasoning), Agentic Merge scores <strong>77.12%</strong> OOD macro — beating Static Param Avg (<strong>67.07%</strong>, +10.05 pp), Static Task Arithmetic (<strong>69.41%</strong>, +7.71 pp), both 32B specialists (<strong>67.47%</strong> / <strong>70.56%</strong>), and even <code>Qwen2.5-32B-Instruct</code> (<strong>75.97%</strong>, +1.15 pp), while hitting <strong>95.7% HumanEval</strong>, <strong>92.5% MATH-500</strong>, <strong>87.5% MMLU-Redux</strong>, and <strong>60.0% LiveBench-Reasoning</strong> (+27.5 pp over Instruct).</p>
 
     <figure id="fig-5">
       <img src="assets/fig4_32b_ood_8bench_audit.png" alt="Qwen2.5-32B Official 8-Benchmark OOD Audit" onclick="openLightbox(this.src)">
-      <figcaption><strong>Figure 5.</strong> Official 8-benchmark Qwen2.5 OOD audit (724 frozen prompts). Agentic Merge preserves broad generalization substantially better than static merging.</figcaption>
+      <figcaption><strong>Figure 5.</strong> Official 8-benchmark Qwen2.5 OOD audit (724 frozen prompts). Agentic Merge achieves 77.12% overall macro, exceeding both static merges and <code>Qwen2.5-32B-Instruct</code>.</figcaption>
     </figure>
 
     <h2 id="limitations"><span class="sec-num">07</span>Limitations &amp; Takeaway</h2>
     <ul>
-      <li><strong>Donor-pool ceiling on 32B IFEval.</strong> Neither 32B donor was trained for strict instruction following (OpenMath 26.3% IFEval, OpenCode 43.8%), so <code>llm_round_06</code> inherits low strict IFEval (31.3% vs. 72.5% Instruct). Study I demonstrates that when an orthogonal IF specialist is included, Agentic Merge surpasses the IF specialist (66.3% vs. 65.3%).</li>
+      <li><strong>Donor-pool ceiling on 32B IFEval.</strong> Neither 32B donor was trained for strict instruction following (OpenMath 26.3% IFEval, OpenCode 43.8%), so our 32B merge still drops on strict IFEval (38.8% vs. 76.3% Instruct) despite exceeding Instruct on the 8-benchmark average. Study I demonstrates that when an orthogonal IF specialist is included, Agentic Merge surpasses the IF specialist (66.3% vs. 65.3%).</li>
       <li><strong>Untrained domain transfer.</strong> On <code>Qwen3-8B</code>, Agentic Merge stayed flat on excluded <code>LCBv6</code> (24.8% vs. 25.6% base), whereas Off-Policy SFT lifted <code>LCBv6</code> to 29.1%.</li>
       <li><strong>In-progress baselines.</strong> Matched full-parameter Multi-Domain GRPO (8B) and 32B Off-Policy SFT are currently running and will be appended upon completion.</li>
     </ul>
@@ -618,7 +617,7 @@ We let a frontier reasoning agent inspect the FP32 weight geometry of specialist
 
 • Beats EVERY single specialist on its own held-out domain simultaneously
 • On 8B: 1.270 active norm mean vs 0.881 Local MOPD (1.87× fewer FLOPs, 3.83× fewer H100-hrs) and 0.966 Off-Policy SFT
-• On 32B: 58.7% Hard Math+Code macro (+15.2 pp over static merging, +16.7 pp over OpenMath, +9.1 pp over OpenCode) &amp; 74.0% across 8 OOD benchmarks
+• On 32B: 57.1% Hard Math+Code macro (+13.6 pp over static merging, +15.0 pp over OpenMath, +7.6 pp over OpenCode) &amp; 77.1% across 8 OOD benchmarks (beating even Qwen2.5-32B-Instruct!)
 
 Read the full write-up (8-min read) 👇
 https://lmgyuan.github.io/agentic-model-merging-blog/</div>
