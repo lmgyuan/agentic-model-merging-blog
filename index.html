@@ -435,7 +435,8 @@
       <li><a href="#efficiency">4. FLOPs &amp; H100</a></li>
       <li><a href="#study-32b">5. Qwen2.5-32B Study</a></li>
       <li><a href="#ood">6. 8-Bench OOD Audit</a></li>
-      <li><a href="#limitations">7. Limitations</a></li>
+      <li><a href="#artifacts">7. Artifacts vs. Composition</a></li>
+      <li><a href="#limitations">8. Limitations</a></li>
     </ul>
   </aside>
 
@@ -603,7 +604,45 @@
       <figcaption><strong>Figure 5.</strong> Official 8-benchmark Qwen2.5 OOD audit (724 frozen prompts). Agentic Merge achieves 77.12% overall macro, exceeding both static merges and <code>Qwen2.5-32B-Instruct</code>.</figcaption>
     </figure>
 
-    <h2 id="limitations"><span class="sec-num">07</span>Limitations &amp; Takeaway</h2>
+    <h2 id="artifacts"><span class="sec-num">07</span>Artifact Repair vs. Capability Composition</h2>
+    <p>In MIT's <em>Weight-Space Programming</em> study, math gains on Qwen came largely from fixing repetitive reasoning loops, whereas models without looping saw little improvement. A natural question follows: <strong>how much of our gain over individual experts comes from fixing post-training artifacts (truncation, loops, parse/indentation failures), versus genuine capability composition?</strong></p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Scale &amp; Domain</th>
+            <th>Model</th>
+            <th>Accuracy (%)</th>
+            <th>Avg Tokens</th>
+            <th>Truncation (%)</th>
+            <th>Parse Fail (%)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>32B Hard Math (n=60)</td><td>OpenMath Specialist</td><td>41.7 (25/60)</td><td>14,198</td><td>6.7 (4/60)</td><td>0.0</td></tr>
+          <tr><td></td><td>Static Param Avg</td><td>40.0 (24/60)</td><td>16,753</td><td><strong>21.7</strong> (13/60)</td><td>—</td></tr>
+          <tr class="hl"><td></td><td>Agentic Merge (Ours)</td><td>56.7 (34/60)</td><td>13,076</td><td>0.0 (0/60)</td><td>0.0</td></tr>
+          <tr><td>32B Hard Code (n=66)</td><td>OpenCode Specialist</td><td>50.0 (33/66)</td><td>21,034</td><td>9.1 (6/66)</td><td>9.1 (6/66)</td></tr>
+          <tr><td></td><td>Static Param Avg</td><td>47.0 (31/66)</td><td>17,580</td><td><strong>22.7</strong> (15/66)</td><td>—</td></tr>
+          <tr class="hl"><td></td><td>Agentic Merge (Ours)</td><td>57.6 (38/66)</td><td>15,188</td><td>0.0 (0/66)</td><td>1.5 (1/66)</td></tr>
+          <tr><td>8B Math (640 draws)</td><td>Math Specialist</td><td>41.7 (267/640)</td><td>7,992</td><td>8.3 (53/640)</td><td>9.7 (62/640)</td></tr>
+          <tr class="hl"><td></td><td>Agentic Merge (Ours)</td><td>48.8 (312/640)</td><td>8,385</td><td>7.8 (50/640)</td><td>7.7 (49/640)</td></tr>
+          <tr><td>8B Science (1,056 draws)</td><td>Science Specialist</td><td>56.5 (597/1,056)</td><td>1,864</td><td>0.0 (0/1,056)</td><td>0.0</td></tr>
+          <tr class="hl"><td></td><td>Agentic Merge (Ours)</td><td>61.0 (644/1,056)</td><td>3,276</td><td>0.0 (0/1,056)</td><td>0.1</td></tr>
+        </tbody>
+      </table>
+      <div class="table-cap"><strong>Table 4.</strong> Held-out test accuracy, mean completion length, length-cap truncation rate, and parse-failure rate before and after merging across both scales (under identical thinking-mode, context-cap, and sampling configurations).</div>
+    </div>
+
+    <p>The diagnostics reveal a clear, domain-dependent picture:</p>
+    <ul>
+      <li><strong>32B Hard Code (+5 net solves) benefits strongly from artifact repair:</strong> OpenCode generates verbose completions (<code>21,034</code> avg tokens) with <code>9.1%</code> truncation and <code>9.1%</code> parse failures. Agentic Merge cuts average length by <strong>28%</strong> (<code>15,188</code> tokens), eliminates truncation (<code>0.0%</code>), and drops parse failures to <code>1.5%</code> (aided by the 1,409 indentation-token row blend). By contrast, naive static averaging <em>creates</em> severe artifacts, tripling truncation to <code>21.7%</code> (Math) and <code>22.7%</code> (Code).</li>
+      <li><strong>32B Hard Math (+9 net solves) and 8B Math/Science cannot be explained by truncation or parse repair alone:</strong> OpenMath has only <strong>4 truncated items</strong> (<code>6.7%</code>) and zero parse failures — even fixing all 4 can yield at most +4 solves, leaving at least <strong>+5 of the +9 net solves</strong> unexplained by truncation repair (while also using 8% fewer tokens). On 8B Math, Agentic Merge gains <strong>+45 correct draws</strong> while truncation drops by only 3 draws (<code>53 → 50</code>) and parse failures by 13 (<code>62 → 49</code>). On 8B Science, both specialist and merge have <strong>0.0% truncation</strong>, yet Agentic Merge gains <strong>+47 correct draws</strong> alongside longer multi-step reasoning (<code>1,864 → 3,276</code> tokens) transferred from the Math specialist.</li>
+      <li><strong>Evidence boundary:</strong> While these bounds rule out truncation or parse-failure repair as the sole mechanism — and single-model pathology repair alone can never synthesize mutually exclusive capabilities from distinct experts (e.g. OpenMath scores <code>16.7%</code> on Code and OpenCode scores <code>13.3%</code> on Math) — separating semantic-loop relief from pure capability composition into exact percentages requires paired per-item trace inspection and multi-budget (<code>8K / 32K / 128K</code>) length ablations.</li>
+    </ul>
+
+    <h2 id="limitations"><span class="sec-num">08</span>Limitations &amp; Takeaway</h2>
     <ul>
       <li><strong>Donor-pool ceiling on 32B IFEval.</strong> Neither 32B donor was trained for strict instruction following (OpenMath 26.3% IFEval, OpenCode 43.8%), so our 32B merge still drops on strict IFEval (38.8% vs. 76.3% Instruct) despite exceeding Instruct on the 8-benchmark average. Study I demonstrates that when an orthogonal IF specialist is included, Agentic Merge surpasses the IF specialist (66.3% vs. 65.3%).</li>
       <li><strong>Untrained domain transfer.</strong> On <code>Qwen3-8B</code>, Agentic Merge stayed flat on excluded <code>LCBv6</code> (24.8% vs. 25.6% base), whereas Off-Policy SFT lifted <code>LCBv6</code> to 29.1%.</li>
