@@ -452,7 +452,7 @@
       <p>We found that <strong>GPT-6.2 with Codex</strong> can iteratively inspect FP32 per-tensor task-vector geometry, diagnose validation failures, and program custom layerwise merge recipes — producing a single merged model that beats every active specialist, static merging (<em>Task Arithmetic, TIES, DARE</em>), multi-teacher distillation (<em>MOPD</em>), and <em>Off-Policy SFT</em> with <strong>zero gradient updates</strong>.</p>
       <ul>
         <li><strong>Simultaneous specialist dominance at both scales:</strong> Surpasses every active specialist on its own held-out domain on both <code>Qwen3-8B</code> and <code>Qwen2.5-32B</code>.</li>
-        <li><strong>Beats full-parameter training on 8B:</strong> Reaches <strong>58.67%</strong> 3-domain average accuracy — beating Local MOPD (<strong>52.59%</strong>, <strong>+6.08 pp</strong>), Local Off-Policy SFT (<strong>54.11%</strong>, <strong>+4.56 pp</strong>), and Task Arithmetic ×0.6 (<strong>51.74%</strong>, <strong>+6.93 pp</strong>).</li>
+        <li><strong>Beats every training &amp; RL baseline on 8B:</strong> Reaches <strong>58.67%</strong> 3-domain average accuracy — beating Local Off-Policy SFT (<strong>54.11%</strong>, <strong>+4.56 pp</strong>), Local MOPD (<strong>52.59%</strong>, <strong>+6.08 pp</strong>), Task Arithmetic ×0.6 (<strong>51.74%</strong>, <strong>+6.93 pp</strong>), Mix-RL GRPO (<strong>43.74%</strong>, <strong>+14.93 pp</strong>), and Cascade RL (<strong>39.98%</strong>, <strong>+18.69 pp</strong>).</li>
         <li><strong>Pareto-dominant efficiency:</strong> Uses <strong>1.87× fewer exact FLOPs</strong> (<code>492.3</code> vs. <code>918.9 PFLOPs</code>) and <strong>3.83× fewer H100-hours</strong> (<code>2.50</code> vs. <code>9.59 h</code>) than Local MOPD.</li>
         <li><strong>Scales 4× to 32B:</strong> Reaches <strong>57.12%</strong> held-out Olympiad Math + Hard Code macro (<strong>+15.0 pp</strong> over OpenMath, <strong>+7.6 pp</strong> over OpenCode, <strong>+13.6 pp</strong> over static merging) while scoring <strong>77.12%</strong> across 8 official Qwen2.5 OOD benchmarks — even surpassing <code>Qwen2.5-32B-Instruct</code> (<strong>75.97%</strong>).</li>
       </ul>
@@ -460,7 +460,7 @@
 
     <figure id="fig-1">
       <img src="assets/fig1_hero_active_mean_comparison.png" alt="Held-Out Test Accuracy Across Qwen3-8B and Qwen2.5-32B" onclick="openLightbox(this.src)">
-      <figcaption><strong>Figure 1.</strong> Held-out test accuracy (%) across both scales. <em>Top (Qwen3-8B):</em> Agentic Merge (deep teal, zero gradients) surpasses the base model, every single-domain specialist on its own domain, static merging baselines, Local MOPD, and Local Off-Policy SFT. <em>Bottom (Qwen2.5-32B):</em> Agentic Merge (general-prompt recipe) surpasses both 32B specialists and static merges on Hard Math and Hard Code, and achieves 77.1% across 8 official Qwen2.5 OOD benchmarks — exceeding even <code>Qwen2.5-32B-Instruct</code> (76.0%).</figcaption>
+      <figcaption><strong>Figure 1.</strong> Held-out test accuracy (%) across both scales. <em>Top (Qwen3-8B):</em> Agentic Merge (deep teal, zero gradients) surpasses the base model, every single-domain specialist on its own domain, Cascade RL, Mix-RL (GRPO), static merging baselines, Local MOPD, and Local Off-Policy SFT. <em>Bottom (Qwen2.5-32B):</em> Agentic Merge (general-prompt recipe) surpasses both 32B specialists and static merges on Hard Math and Hard Code, and achieves 77.1% across 8 official Qwen2.5 OOD benchmarks — exceeding even <code>Qwen2.5-32B-Instruct</code> (76.0%).</figcaption>
     </figure>
 
     <h2 id="framing"><span class="sec-num">01</span>From Blind Formulas to Weight-Space Programming</h2>
@@ -499,6 +499,8 @@
         <tbody>
           <tr><td>Qwen3-8B (Student)</td><td>17.66</td><td>53.38</td><td>46.31</td><td>25.62</td><td>39.12</td></tr>
           <tr><td>Own-Domain Specialist</td><td>41.72</td><td>65.30</td><td>56.53</td><td>26.88</td><td>50.21 (best: Math)</td></tr>
+          <tr><td>Cascade RL (GRPO, 60 updates)</td><td>18.44</td><td>50.66</td><td>50.85</td><td>25.31</td><td>39.98</td></tr>
+          <tr><td>Mix-RL (GRPO, 60 updates)</td><td>20.78</td><td>58.44</td><td>51.99</td><td>23.91</td><td>43.74</td></tr>
           <tr><td>Uniform Merge (Static)</td><td>24.38</td><td>55.33</td><td>54.64</td><td>26.41</td><td>44.78</td></tr>
           <tr><td>Task Arithmetic ×0.6 (Static)</td><td>36.09</td><td>63.35</td><td>55.78</td><td>26.56</td><td>51.74</td></tr>
           <tr><td>Local MOPD (100 updates, step 75)</td><td>38.59</td><td>63.03</td><td>56.16</td><td>25.16</td><td>52.59</td></tr>
@@ -506,10 +508,10 @@
           <tr class="hl"><td>Agentic Merge (Round 4, Ours)</td><td>48.75</td><td>66.28</td><td>60.98</td><td>24.84</td><td>58.67</td></tr>
         </tbody>
       </table>
-      <div class="table-cap"><strong>Table 1.</strong> Held-out test accuracy on <code>Qwen3-8B</code>. <sup>†</sup>Code (LCBv6) is excluded from the 3-domain cohort and measures untrained transfer.</div>
+      <div class="table-cap"><strong>Table 1.</strong> Held-out test accuracy on <code>Qwen3-8B</code> across all 7 local integration methods. <sup>†</sup>Code (LCBv6) is excluded from the 3-domain cohort and measures untrained transfer.</div>
     </div>
 
-    <p><strong>Agentic Merge beats every individual specialist on its own domain simultaneously</strong> (+7.03 pp Math, +0.98 pp IF, +4.45 pp Science) and reaches <strong>58.67%</strong> 3-domain average accuracy — outperforming Local MOPD by <strong>+6.08 pp</strong> (+10.16 pp Math, +3.26 pp IF, +4.83 pp Science; every paired 95% CI excludes zero), Local Off-Policy SFT by <strong>+4.56 pp</strong> (+6.41 pp Math, +4.71 pp IF, +2.56 pp Science), and all three external 5-domain Siye01 references (<code>54.64%–56.04%</code>).</p>
+    <p><strong>Agentic Merge beats every individual specialist on its own domain simultaneously</strong> (+7.03 pp Math, +0.98 pp IF, +4.45 pp Science) and reaches <strong>58.67%</strong> 3-domain average accuracy — outperforming Local Off-Policy SFT by <strong>+4.56 pp</strong>, Local MOPD by <strong>+6.08 pp</strong> (+10.16 pp Math, +3.26 pp IF, +4.83 pp Science; every paired 95% CI excludes zero), and all three external 5-domain Siye01 references (<code>54.64%–56.04%</code>). Under a matched 60-update budget, verifiable-reward GRPO converges much more slowly: <strong>Mix-RL</strong> reaches <strong>43.74%</strong>, while sequential <strong>Cascade RL</strong> suffers severe cross-stage forgetting (IF drops to <strong>50.66%</strong>, below the base student's <code>53.38%</code>, for <strong>39.98%</strong> overall).</p>
 
     <h2 id="anatomy"><span class="sec-num">03</span>Opening the Hood: What the Agent Saw in 399 Tensors</h2>
     <p>Inspecting the 399-tensor FP32 geometry (<a href="#fig-2">Figure 2</a>) explains why a six-round gradient-free merge outperformed 100 updates of 4×H100 on-policy distillation:</p>
@@ -549,15 +551,17 @@
           <tr><td>Static Merge (Task Arith ×0.6)</td><td>0</td><td>~0.000025</td><td>0.00 h</td><td>51.74</td></tr>
           <tr class="hl"><td>Agentic Merge (6 rounds, Ours)</td><td>0</td><td>492.3 (349 thru R4)</td><td>2.50 h</td><td>58.67</td></tr>
           <tr><td>Local Off-Policy SFT (curate + 2 ep.)</td><td>300 steps</td><td>556.3</td><td>3.98 h</td><td>54.11</td></tr>
+          <tr><td>Mix-RL GRPO (8,640 rollouts)</td><td>60 updates</td><td>723.1</td><td>5.16 h</td><td>43.74</td></tr>
+          <tr><td>Cascade RL GRPO (8,640 rollouts)</td><td>60 updates</td><td>778.8</td><td>5.15 h</td><td>39.98</td></tr>
           <tr><td>Local MOPD (100 updates)</td><td>100 updates</td><td>918.9</td><td>9.59 h</td><td>52.59</td></tr>
         </tbody>
       </table>
-      <div class="table-cap"><strong>Table 2.</strong> Exact local <code>Qwen3-8B</code> compute and held-out 3-domain average accuracy across merging and training baselines.</div>
+      <div class="table-cap"><strong>Table 2.</strong> Exact local <code>Qwen3-8B</code> compute and held-out 3-domain average accuracy across all 7 local merging, SFT, RL, and distillation methods.</div>
     </div>
 
     <figure id="fig-3">
       <img src="assets/fig5_compute_pareto_frontier.png" alt="Compute vs Held-Out 3-Domain Average Accuracy" onclick="openLightbox(this.src)">
-      <figcaption><strong>Figure 3.</strong> Compute vs. held-out 3-domain average accuracy on <code>Qwen3-8B</code>. Agentic Merge achieves the highest accuracy (58.7%, +4.2 pp above the oracle specialist average) while using 1.87× fewer FLOPs than MOPD and 1.13× fewer FLOPs than Off-Policy SFT.</figcaption>
+      <figcaption><strong>Figure 3.</strong> Compute vs. held-out 3-domain average accuracy on <code>Qwen3-8B</code> across all 7 local methods. Agentic Merge achieves the highest accuracy (58.7%, +4.2 pp above the oracle specialist average) while using less compute than Off-Policy SFT, Mix-RL, Cascade RL, and MOPD.</figcaption>
     </figure>
 
     <h2 id="study-32b"><span class="sec-num">05</span>Study II (Qwen2.5-32B): Scaling 4× to Frontier Specialists</h2>
@@ -603,7 +607,7 @@
     <ul>
       <li><strong>Donor-pool ceiling on 32B IFEval.</strong> Neither 32B donor was trained for strict instruction following (OpenMath 26.3% IFEval, OpenCode 43.8%), so our 32B merge still drops on strict IFEval (38.8% vs. 76.3% Instruct) despite exceeding Instruct on the 8-benchmark average. Study I demonstrates that when an orthogonal IF specialist is included, Agentic Merge surpasses the IF specialist (66.3% vs. 65.3%).</li>
       <li><strong>Untrained domain transfer.</strong> On <code>Qwen3-8B</code>, Agentic Merge stayed flat on excluded <code>LCBv6</code> (24.8% vs. 25.6% base), whereas Off-Policy SFT lifted <code>LCBv6</code> to 29.1%.</li>
-      <li><strong>In-progress baselines.</strong> Matched full-parameter Multi-Domain GRPO (8B) and 32B Off-Policy SFT are currently running and will be appended upon completion.</li>
+      <li><strong>In-progress 32B baseline.</strong> Matched full-parameter 32B Off-Policy SFT is currently running on PlusLab and will be added upon completion.</li>
     </ul>
 
     <p><strong>Takeaway.</strong> Weight space does not have to remain a write-only black box for SGD. Even with <strong>zero gradient updates</strong>, letting a frontier model inspect tensor geometry, diagnose validation failures, and program layerwise recipes turns model merging into a super-additive, compute-efficient post-training primitive across both 8B and 32B scales.</p>
