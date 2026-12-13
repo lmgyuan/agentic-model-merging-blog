@@ -608,25 +608,6 @@
     </ul>
 
     <p><strong>Takeaway.</strong> Weight space does not have to remain a write-only black box for SGD. Even with <strong>zero gradient updates</strong>, letting a frontier model inspect tensor geometry, diagnose validation failures, and program layerwise recipes turns model merging into a super-additive, compute-efficient post-training primitive across both 8B and 32B scales.</p>
-
-    <details class="share-box">
-      <summary>Ready-to-post X / Twitter summary</summary>
-      <div class="tweet-body" id="tweet-text">Frontier Model Can Efficiently Merge Expert Models — with zero gradient updates.
-
-We let a frontier reasoning agent inspect the FP32 weight geometry of specialist LLMs and program its own layerwise merge recipes across BOTH Qwen3-8B and Qwen2.5-32B:
-
-• Beats EVERY single specialist on its own held-out domain simultaneously
-• On 8B: 1.270 active norm mean vs 0.881 Local MOPD (1.87× fewer FLOPs, 3.83× fewer H100-hrs) and 0.966 Off-Policy SFT
-• On 32B: 57.1% Hard Math+Code macro (+13.6 pp over static merging, +15.0 pp over OpenMath, +7.6 pp over OpenCode) &amp; 77.1% across 8 OOD benchmarks (beating even Qwen2.5-32B-Instruct!)
-
-Read the full write-up (8-min read) 👇
-https://lmgyuan.github.io/agentic-model-merging-blog/</div>
-      <button class="copy-btn" onclick="copyTweet()">Copy Tweet</button>
-    </details>
-
-    <footer>
-      <strong>Verification.</strong> Every benchmark score, paired bootstrap interval, token count, FLOPs figure, and H100-hour allocation is programmatically extracted from SHA-256-verified JSON/JSONL evaluation receipts across our controlled <code>Qwen3-8B</code> and <code>Qwen2.5-32B</code> studies.
-    </footer>
   </main>
 </div>
 
