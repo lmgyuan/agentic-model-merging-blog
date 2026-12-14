@@ -364,8 +364,8 @@
     </section>
 
     <figure id="fig-1">
-      <img src="assets/fig1_hero_active_mean_comparison.png" alt="Held-Out Test Accuracy Across Qwen3-8B and Qwen2.5-32B" onclick="openLightbox(this.src)">
-      <figcaption><strong>Figure 1.</strong> Held-out test accuracy (%) across both scales. <em>Top (Qwen3-8B):</em> Agentic Merge (deep teal, zero gradients) surpasses the base model, every single-domain specialist on its own domain, Cascade RL, Mix-RL (GRPO), static merging baselines, Local MOPD, and Off-Policy SFT. <em>Bottom (Qwen2.5-32B):</em> Agentic Merge surpasses both 32B specialists and static merges on Hard Math and Hard Code, and achieves 77.1% across 8 unseen Qwen2.5 benchmarks — exceeding even <code>Qwen2.5-32B-Instruct</code> (76.0%).</figcaption>
+      <img src="assets/fig1_hero_active_mean_comparison.png" alt="Held-Out Test Accuracy Across Standard Benchmarks on Qwen3-8B and Qwen2.5-32B" onclick="openLightbox(this.src)">
+      <figcaption><strong>Figure 1.</strong> Held-out test accuracy (%) across individual standard benchmarks at both scales. <em>Top (Qwen3-8B):</em> AIME 2025, AIME 2026, IFBench, IFEval, and GPQA Diamond — Agentic Merge (deep teal, zero gradients) surpasses or matches every single-domain specialist and beats Cascade RL, Mix-RL (GRPO), static merges, Local MOPD, and Off-Policy SFT. <em>Bottom (Qwen2.5-32B):</em> AIME 2025, HMMT 2025, LiveCodeBench v5, MMLU-Redux, and LiveBench-Reasoning — Agentic Merge surpasses both 32B specialists and static merges across the board.</figcaption>
     </figure>
 
     <!-- ============================================================ -->
