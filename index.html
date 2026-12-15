@@ -380,8 +380,8 @@
     </section>
 
     <figure id="fig-1">
-      <img src="assets/fig1_hero_active_mean_comparison.png?v=3" alt="Held-Out Test Accuracy Across Standard Benchmarks on Qwen3-8B and Qwen2.5-32B" onclick="openLightbox(this.src)">
-      <figcaption><strong>Figure 1.</strong> Held-out test accuracy (%) across individual standard benchmarks at both scales, separating Target Domains (left of dotted line) from Untrained / General OOD benchmarks (right). <em>Top (Qwen3-8B):</em> AIME 2025, AIME 2026, IFBench, IFEval, GPQA Diamond, plus untrained LiveCodeBench v6 — Agentic Merge (deep teal, zero gradients) surpasses or matches every specialist on all target domains and beats Cascade RL, Mix-RL (GRPO), static merges, Local MOPD, and Off-Policy SFT. <em>Bottom (Qwen2.5-32B):</em> AIME 2025, HMMT 2025, LiveCodeBench v5, plus MMLU-Redux and LiveBench-Reasoning — Agentic Merge surpasses both 32B specialists and static merges across the board.</figcaption>
+      <img src="assets/fig1_hero_active_mean_comparison.png?v=4" alt="Held-Out Test Accuracy Across Standard Benchmarks on Qwen3-8B and Qwen2.5-32B" onclick="openLightbox(this.src)">
+      <figcaption><strong>Figure 1.</strong> Held-out test accuracy (%) across individual standard benchmarks at both scales, separating Target Domains (left of dotted line) from Untrained OOD (8B) and General Capabilities (32B) on the right. <em>Top (Qwen3-8B):</em> AIME 2025, AIME 2026, IFBench, IFEval, GPQA Diamond, plus untrained LiveCodeBench v6 — Agentic Merge (deep teal, zero gradients) surpasses or matches every specialist on all target domains and beats Cascade RL, Mix-RL (GRPO), static merges, Local MOPD, and Off-Policy SFT. <em>Bottom (Qwen2.5-32B):</em> AIME 2025, HMMT 2025, LiveCodeBench v5, plus general-capability benchmarks MMLU-Redux and LiveBench-Reasoning — Agentic Merge surpasses both 32B specialists and static merges across the board.</figcaption>
     </figure>
 
     <!-- ============================================================ -->
@@ -519,7 +519,7 @@
         <line x1="770" y1="112" x2="888" y2="112" stroke="rgba(255,255,255,0.22)" stroke-width="1"/>
         <text x="770" y="136" font-family="Inter, sans-serif" font-size="10.2" fill="#f0fdfa">• Best layerwise recipe</text>
         <text x="770" y="156" font-family="Inter, sans-serif" font-size="10.2" fill="#f0fdfa">• Zero gradient updates</text>
-        <text x="770" y="176" font-family="Inter, sans-serif" font-size="10.2" fill="#f0fdfa">• Ready for test &amp; OOD</text>
+        <text x="770" y="176" font-family="Inter, sans-serif" font-size="10.2" fill="#f0fdfa">• Ready for held-out eval</text>
       </svg>
       <figcaption><strong>Workflow of the 6-round agentic merge loop.</strong> Each round, <code>GPT-6.2 + Codex</code> continues its persistent session history, reading the one-time FP32 weight geometry together with validation scores and failure diagnostics from prior rounds, writes a new layerwise merge recipe $\alpha_i(\ell)$, materializes the candidate on CPU with zero gradients, and evaluates it on the validation split to guide the next round.</figcaption>
     </figure>
@@ -648,7 +648,7 @@
             <th>Hard Math (%)</th>
             <th>Hard Code (%)</th>
             <th>2-Domain Avg (%)</th>
-            <th>8-Bench OOD (%)</th>
+            <th>8-Bench General (%)</th>
           </tr>
         </thead>
         <tbody>
@@ -660,7 +660,7 @@
           <tr class="hl"><td>Agentic Merge (Ours, zero gradients)</td><td>56.67</td><td>57.58</td><td>57.12</td><td>77.12</td></tr>
         </tbody>
       </table>
-      <div class="table-cap"><strong>Table 3.</strong> Held-out test accuracy on <code>Qwen2.5-32B</code> Hard Math, Hard Code, and the official 8-benchmark out-of-distribution (OOD) suite.</div>
+      <div class="table-cap"><strong>Table 3.</strong> Held-out test accuracy on <code>Qwen2.5-32B</code> Hard Math, Hard Code, and the official 8-benchmark broad general-capability suite.</div>
     </div>
 
     <figure id="fig-4">
@@ -668,22 +668,22 @@
       <figcaption><strong>Figure 4.</strong> Held-out Hard Math vs. Hard Code accuracy on <code>Qwen2.5-32B</code>. Both static merges remain trapped outside the specialist-dominance quadrant; Agentic Merge breaks deep inside it (+15.0 points over OpenMath, +7.6 points over OpenCode, +13.6 points average over the best static merge).</figcaption>
     </figure>
 
-    <h3>4.3 Broad Generalization: 8-Benchmark Official Qwen2.5 OOD Audit</h3>
-    <p>To check whether optimizing for Hard Math and Code causes overfitting or general-knowledge forgetting, we evaluated the 32B models across <strong>8 official Qwen2.5 release benchmarks</strong> (724 frozen prompts spanning MMLU-Redux, MMLU-Pro, GSM8K, MATH-500, HumanEval, MBPP, IFEval, and LiveBench-Reasoning). As shown in Figure 5, Agentic Merge reaches <strong>77.12%</strong> overall — beating Static Parameter Averaging (<strong>67.07%</strong>, +10.05 points), Static Task Arithmetic (<strong>69.41%</strong>, +7.71 points), both 32B specialists, and even <code>Qwen2.5-32B-Instruct</code> (<strong>75.97%</strong>, +1.15 points).</p>
+    <h3>4.3 Broad General-Capability Retention: Official 8-Benchmark Qwen2.5 Suite</h3>
+    <p>To check whether merging Olympiad Math and Hard Code specialists causes catastrophic forgetting of general knowledge and reasoning, we evaluated the 32B models across <strong>8 official Qwen2.5 release benchmarks</strong> (724 held-out prompts spanning MMLU-Redux, MMLU-Pro, GSM8K, MATH-500, HumanEval, MBPP, IFEval, and LiveBench-Reasoning). During the 6-round 32B search, the agent tracked a small, strictly disjoint 16-item/benchmark dev guardrail split across 7 of these benchmarks (with HumanEval's 164 items completely unseen during search) so that general-capability preservation remained part of the merge objective. As shown in Figure 5, Agentic Merge reaches <strong>77.12%</strong> overall — beating Uniform Merge (<strong>67.07%</strong>, +10.05 points), Task Arithmetic (<strong>69.41%</strong>, +7.71 points), both 32B specialists, and even <code>Qwen2.5-32B-Instruct</code> (<strong>75.97%</strong>, +1.15 points).</p>
 
     <figure id="fig-5">
-      <img src="assets/fig4_32b_ood_8bench_audit.png" alt="Qwen2.5-32B Official 8-Benchmark OOD Audit" onclick="openLightbox(this.src)">
-      <figcaption><strong>Figure 5.</strong> Official 8-benchmark Qwen2.5 OOD audit (724 frozen prompts). Agentic Merge achieves 77.1% overall average accuracy, exceeding both static merges and <code>Qwen2.5-32B-Instruct</code>.</figcaption>
+      <img src="assets/fig4_32b_ood_8bench_audit.png?v=2" alt="Qwen2.5-32B Official 8-Benchmark General-Capability Audit" onclick="openLightbox(this.src)">
+      <figcaption><strong>Figure 5.</strong> Official 8-benchmark Qwen2.5 broad general-capability evaluation (724 held-out prompts, disjoint from the 16-item/benchmark dev guardrail; HumanEval unseen during search). Agentic Merge achieves 77.1% overall average accuracy, exceeding both static merges and <code>Qwen2.5-32B-Instruct</code>.</figcaption>
     </figure>
 
     <h3>4.4 How Close Is Zero-Gradient Merging to a Top Joint-SFT Model?</h3>
-    <p>As an external upper-bound reference on the exact same <code>Qwen2.5-32B</code> backbone, we also evaluated <code>nvidia/OpenReasoning-Nemotron-32B</code> — a flagship generalist trained from scratch via joint SFT on <strong>5 million</strong> <code>DeepSeek-R1-0528</code> trajectories across Math, Code, Science, and Instruction Following — under our identical 32K Hard Test and 724-item OOD protocol.</p>
+    <p>As an external upper-bound reference on the exact same <code>Qwen2.5-32B</code> backbone, we also evaluated <code>nvidia/OpenReasoning-Nemotron-32B</code> — a flagship generalist trained from scratch via joint SFT on <strong>5 million</strong> <code>DeepSeek-R1-0528</code> trajectories across Math, Code, Science, and Instruction Following — under our identical 32K Hard Test and 724-item broad general-capability protocol.</p>
 
-    <p>As shown in Figure 6, our zero-gradient Agentic Merge closes almost the entire gap to this 5M-trajectory joint-SFT model: it trails by just <strong>1.5 percentage points</strong> on Hard Code (<code>57.6%</code> vs. <code>59.1%</code>, 1 problem), <strong>3.3 points</strong> on Hard 2-domain average (<code>57.1%</code> vs. <code>60.4%</code>, even though our Math donor used the older R1/QwQ teacher), and <strong>0.9 points</strong> on Pure OOD 4-Bench (<code>64.4%</code> vs. <code>65.3%</code>) — while using <strong>42% fewer tokens on Math</strong> and <strong>25% fewer tokens on Code</strong> with <strong>0.0% truncation</strong> (versus <code>30.0%</code> Math and <code>12.1%</code> Code truncation for <code>OpenReasoning-32B</code> at 32K).</p>
+    <p>As shown in Figure 6, our zero-gradient Agentic Merge closes almost the entire gap to this 5M-trajectory joint-SFT model: it trails by just <strong>1.5 percentage points</strong> on Hard Code (<code>57.6%</code> vs. <code>59.1%</code>, 1 problem), <strong>3.3 points</strong> on Hard 2-domain average (<code>57.1%</code> vs. <code>60.4%</code>, even though our Math donor used the older R1/QwQ teacher), and <strong>0.9 points</strong> on the 4-benchmark Gen+Align subset (<code>64.4%</code> vs. <code>65.3%</code>) — while using <strong>42% fewer tokens on Math</strong> and <strong>25% fewer tokens on Code</strong> with <strong>0.0% truncation</strong> (versus <code>30.0%</code> Math and <code>12.1%</code> Code truncation for <code>OpenReasoning-32B</code> at 32K).</p>
 
     <figure id="fig-6">
-      <img src="assets/fig6_32b_vs_openreasoning.png" alt="Agentic Merge vs OpenReasoning-Nemotron-32B" onclick="openLightbox(this.src)">
-      <figcaption><strong>Figure 6.</strong> Dedicated external reference comparison against <code>nvidia/OpenReasoning-Nemotron-32B</code> (5M <code>DeepSeek-R1-0528</code> joint SFT) under the exact same 32K Hard Test and 724-item OOD protocol. Zero-gradient Agentic Merge approaches the top joint-SFT model within 1.5–3.3 points while generating much shorter completions with zero truncation.</figcaption>
+      <img src="assets/fig6_32b_vs_openreasoning.png?v=2" alt="Agentic Merge vs OpenReasoning-Nemotron-32B" onclick="openLightbox(this.src)">
+      <figcaption><strong>Figure 6.</strong> Dedicated external reference comparison against <code>nvidia/OpenReasoning-Nemotron-32B</code> (5M <code>DeepSeek-R1-0528</code> joint SFT) under the exact same 32K Hard Test and 724-item broad general-capability protocol. Zero-gradient Agentic Merge approaches the top joint-SFT model within 1.5–3.3 points while generating much shorter completions with zero truncation.</figcaption>
     </figure>
 
     <!-- ============================================================ -->
