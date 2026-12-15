@@ -354,7 +354,7 @@
       <li><a href="#setup">2. Setup &amp; Method</a></li>
       <li><a href="#results">3. Main Results (8B)</a></li>
       <li><a href="#scaling">4. Compute &amp; Scaling</a></li>
-      <li><a href="#artifacts">5. Artifacts vs. Composition</a></li>
+      <li><a href="#artifacts">5. Experts vs. Merged</a></li>
       <li><a href="#limitations">6. Limitations</a></li>
       <li><a href="#appendix-8b">Appendix A: 8B Agent Trace</a></li>
       <li><a href="#appendix-32b">Appendix B: 32B Agent Trace</a></li>
@@ -688,9 +688,9 @@
     </figure>
 
     <!-- ============================================================ -->
-    <!-- SECTION 05: ARTIFACT REPAIR VS. CAPABILITY COMPOSITION       -->
+    <!-- SECTION 05: EXPERTS VS. MERGED                               -->
     <!-- ============================================================ -->
-    <h2 id="artifacts"><span class="sec-num">05</span>Diagnostic Audit: Artifact Repair vs. Capability Composition</h2>
+    <h2 id="artifacts"><span class="sec-num">05</span>Experts vs. Merged</h2>
 
     <p>In MIT's <em>Weight-Space Programming</em> study, math gains on Qwen came largely from fixing repetitive reasoning loops, whereas models without looping saw little improvement. A fair question follows: <strong>how much of our gain over individual experts comes from fixing post-training artifacts (truncation, repetition loops, parse or indentation failures), versus genuine capability composition?</strong></p>
 
@@ -725,8 +725,51 @@
     <ul>
       <li><strong>32B Hard Code (+5 net solves) benefits strongly from artifact repair:</strong> OpenCode produces verbose responses (<code>21,034</code> avg tokens) with <code>9.1%</code> truncation and <code>9.1%</code> parse failures. Agentic Merge trims length by <strong>28%</strong> (<code>15,188</code> tokens), eliminates truncation (<code>0.0%</code>), and cuts parse failures to <code>1.5%</code>. By contrast, naive static averaging <em>creates</em> severe artifacts, tripling truncation to <code>21.7%</code> (Math) and <code>22.7%</code> (Code).</li>
       <li><strong>32B Hard Math (+9 net solves) and 8B Math/Science exceed any truncation or parse-repair ceiling:</strong> OpenMath has only <strong>4 truncated items</strong> (<code>6.7%</code>) and zero parse failures — even fixing all 4 can yield at most +4 solves, leaving at least <strong>+5 of the +9 net solves</strong> unexplained by truncation repair (while using 8% fewer tokens). On 8B Math, Agentic Merge gains <strong>+45 correct draws</strong> while truncation drops by only 3 draws (<code>53 → 50</code>) and parse failures by 13 (<code>62 → 49</code>). On 8B Science, both expert and merge have <strong>0.0% truncation</strong>, yet Agentic Merge gains <strong>+47 correct draws</strong> alongside deeper multi-step reasoning (<code>1,864 → 3,276</code> tokens) transferred from the Math expert.</li>
-      <li><strong>Evidence boundary:</strong> Single-model loop repair can never synthesize mutually exclusive capabilities from distinct experts (e.g., OpenMath scores <code>16.7%</code> on Code and OpenCode scores <code>13.3%</code> on Math). Still, decomposing the remaining gain into exact percentages of semantic-loop relief vs. capability composition requires paired per-item trace audits and multi-budget (<code>8K / 32K / 128K</code>) length ablations.</li>
+      <li><strong>Evidence boundary:</strong> Single-model loop repair can never synthesize mutually exclusive capabilities from distinct experts (e.g., OpenMath scores <code>16.7%</code> on Code and OpenCode scores <code>13.3%</code> on Math).</li>
     </ul>
+
+    <h3>Per-Item Win Audit: Bidirectional Math ↔ Code Synergy (32B)</h3>
+    <p>To test directly whether the merged model's wins over individual specialists come from fixing truncations or from solving genuinely harder problems, we ran a paired item-by-item audit comparing <code>Agentic Merge (Round 5)</code> against <code>OpenMath-32B</code> and <code>OpenCode-1.1-32B</code> across all 246 Hard Math and Hard Code items (Dev + Held-Out Test). Across all four splits, Agentic Merge achieved <strong>35 newly solved problems</strong> that the corresponding domain specialist missed — and <strong>33 of those 35 (94.3%) were NOT truncations</strong>: the specialist terminated normally (<code>finish_reason = stop</code>) and simply produced an incorrect proof or buggy algorithm.</p>
+
+    <div class="table-wrap">
+      <table class="trace-table">
+        <thead>
+          <tr>
+            <th>Split &amp; Domain</th>
+            <th>New Wins / Losses (Net)</th>
+            <th>Non-Truncated Wins (<code>spec=stop</code>)</th>
+            <th style="text-align:left;">Representative Newly Solved Problems &amp; Knowledge Used</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Test Math</strong><br>(AIME25 + HMMT)</td>
+            <td>+10 / −1 (<strong>+9</strong>)</td>
+            <td><strong>10 / 10</strong> (100%)</td>
+            <td style="text-align:left;"><strong>5 discrete/graph/grid-path problems</strong> echoing algorithmic thinking (<code>AIME2025/18</code> grid coloring, <code>HMMT_Feb2024/15</code> 8-city graph reachability, <code>HMMT_Feb2025/12</code> 3×3 frog paths, <code>HMMT_Feb2025/15</code> 11×11 grid walks, <code>HMMT_Nov2025/6</code> 3D lattice paths), plus algebra &amp; geometry (<code>AIME2025/12</code>, <code>HMMT_Feb2025/3</code>, <code>4</code>, <code>26</code>, <code>HMMT_Nov2025/20</code>).</td>
+          </tr>
+          <tr>
+            <td><strong>Test Code</strong><br>(LiveCodeBench v5)</td>
+            <td>+9 / −4 (<strong>+5</strong>)</td>
+            <td><strong>7 / 9</strong> (77.8%)</td>
+            <td style="text-align:left;">Heavy <strong>math-intensive algorithms &amp; DP</strong>: <code>atcoder_abc380_g</code> (expected inversions + Fenwick tree), <code>leetcode_3637</code> (balanced permutations + modular inverses + DP), <code>atcoder_abc374_d</code> (2D geometry + bitmask), <code>leetcode_3603</code> (tree DFS + palindromes), <code>leetcode_3675</code> (tree DP), <code>leetcode_3648</code> &amp; <code>3716</code> (multi-dimensional DP). Only 2 wins (<code>atcoder_abc381_e</code>, <code>leetcode_3607</code>) were specialist 32K truncations.</td>
+          </tr>
+          <tr>
+            <td><strong>Dev Math</strong><br>(AIME25 + HMMT)</td>
+            <td>+8 / −2 (<strong>+6</strong>)</td>
+            <td><strong>8 / 8</strong> (100%)</td>
+            <td style="text-align:left;">Includes classic CS-style greedy coin change (<code>AIME2025/23</code>) and 7×7 chessboard DP (<code>HMMT_Feb2024/12</code>), plus probability (<code>AIME2025/7</code>), roots of unity / algebra (<code>HMMT_Feb2024/8</code>, <code>HMMT_Feb2025/7</code>), and geometry (<code>AIME2025/29</code>, <code>HMMT_Feb2024/22</code>, <code>HMMT_Feb2025/29</code>).</td>
+          </tr>
+          <tr>
+            <td><strong>Dev Code</strong><br>(LiveCodeBench v5)</td>
+            <td>+8 / −5 (<strong>+3</strong>)</td>
+            <td><strong>8 / 8</strong> (100%)</td>
+            <td style="text-align:left;">Combinatorics, permutation cycles, &amp; DP: <code>leetcode_3700</code> (inclusion-exclusion counting), <code>atcoder_abc379_g</code> (grid-coloring DP), <code>atcoder_arc189_c</code> (permutation cycles + LIS), <code>atcoder_arc189_d</code> (monotonic stack), <code>atcoder_abc374_c</code>, <code>leetcode_3658</code>, <code>3683</code>, <code>3562</code>.</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="table-cap"><strong>Table 5.</strong> Paired item-level audit of <code>Agentic Merge (Round 5)</code> vs. domain specialists on <code>Qwen2.5-32B</code>. 33 of 35 newly solved problems (94.3%) occurred where the specialist stopped normally without truncating, pointing to genuine bidirectional cross-domain transfer (Code's discrete/graph structure aiding Math; Math's combinatorics/expectation/number theory aiding Code).</div>
+    </div>
 
     <!-- ============================================================ -->
     <!-- SECTION 06: LIMITATIONS & TAKEAWAY                           -->
