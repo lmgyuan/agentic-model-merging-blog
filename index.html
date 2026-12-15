@@ -396,7 +396,7 @@
       $$W_{\text{merged}}^{(\ell)} \;=\; W_{\text{base}}^{(\ell)} \;+\; \sum_{i} \alpha_i(\ell)\,\Delta W_i^{(\ell)}$$
     </div>
 
-    <p>The search runs for <strong>6 iterative rounds</strong>. Before Round 1, we compute an exact FP32 geometric profile of every tensor across all experts (layerwise $L_2$ norms, pairwise cosine similarities, and sign agreement) and evaluate two simple static controls (Uniform Averaging and Task Arithmetic). In each round, a fresh agent session inspects this weight geometry together with validation scores and failure diagnostics (truncation rates, parse failures, and response lengths) from earlier rounds, then commits a new recipe to test:</p>
+    <p>The search runs for <strong>6 iterative rounds</strong>. Before Round 1, we compute an exact FP32 geometric profile of every tensor across all experts (layerwise $L_2$ norms, pairwise cosine similarities, and sign agreement) and evaluate two simple static controls (Uniform Averaging and Task Arithmetic). In each round, the agent continues its persistent Codex session, inspecting this weight geometry together with validation scores and failure diagnostics (truncation rates, parse failures, and response lengths) from earlier rounds, then commits a new recipe to test:</p>
 
     <figure id="fig-loop" style="margin: 1.5rem 0 1.75rem;">
       <svg viewBox="0 0 920 332" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="6-Round Agentic Model Merging Workflow with GPT-6.2 and Codex" style="width:100%; height:auto; display:block; background:#ffffff; border:1px solid #e5e0d8; border-radius:10px; box-shadow:0 2px 12px rgba(24,24,27,0.04);">
@@ -455,7 +455,7 @@
         <text x="256" y="148" font-family="Inter, sans-serif" font-size="10.2" fill="#1e293b">• Diagnose val failures</text>
         <text x="256" y="166" font-family="Inter, sans-serif" font-size="10.2" fill="#1e293b">• Write merge code &amp;</text>
         <text x="263" y="181" font-family="JetBrains Mono, monospace" font-size="9.8" font-weight="600" fill="#0f766e">layerwise α<tspan dy="2" font-size="7.5">i</tspan><tspan dy="-2">(ℓ)</tspan></text>
-        <text x="315" y="198" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" fill="#64748b">(Fresh session each round)</text>
+        <text x="315" y="198" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" fill="#64748b">(Persistent session history)</text>
 
         <!-- Arrow 1 -> 2 -->
         <line x1="388" y1="131" x2="408" y2="131" stroke="#0f766e" stroke-width="1.8" marker-end="url(#arr-teal)"/>
@@ -505,7 +505,7 @@
         <text x="770" y="156" font-family="Inter, sans-serif" font-size="10.2" fill="#f0fdfa">• Zero gradient updates</text>
         <text x="770" y="176" font-family="Inter, sans-serif" font-size="10.2" fill="#f0fdfa">• Ready for test &amp; OOD</text>
       </svg>
-      <figcaption><strong>Workflow of the 6-round agentic merge loop.</strong> Each round, a fresh <code>GPT-6.2 + Codex</code> session reads the one-time FP32 weight geometry together with validation scores and failure diagnostics from prior rounds, writes a new layerwise merge recipe $\alpha_i(\ell)$, materializes the candidate on CPU with zero gradients, and evaluates it on the validation split to guide the next round.</figcaption>
+      <figcaption><strong>Workflow of the 6-round agentic merge loop.</strong> Each round, <code>GPT-6.2 + Codex</code> continues its persistent session history, reading the one-time FP32 weight geometry together with validation scores and failure diagnostics from prior rounds, writes a new layerwise merge recipe $\alpha_i(\ell)$, materializes the candidate on CPU with zero gradients, and evaluates it on the validation split to guide the next round.</figcaption>
     </figure>
 
     <p>Every candidate checkpoint is merged on CPU in FP32 (cast to BF16) with <strong>zero gradient updates</strong>. Importantly, the agent never touches any weights arbitrarily by hand — every parameter remains a structured linear combination of the anchor and expert task vectors.</p>
