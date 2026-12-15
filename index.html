@@ -745,6 +745,8 @@
     <!-- ============================================================ -->
     <h2 id="appendix-8b"><span class="sec-num">A</span>Appendix: Round-by-Round Agent Behavior (Qwen3-8B)</h2>
 
+    <p><em>Want to inspect the raw inputs, every Codex tool call, tool output, code diff, and response turn-by-turn?</em> <a href="traces.html"><strong>Open the Interactive Codex Trace Explorer →</strong></a></p>
+
     <p>To understand <em>how</em> a frontier coding agent actually conducts model merging — and verify that it is not simply running random hyperparameter sweeps — we audited the complete 6-round trace of <code>GPT-6.2 + Codex</code> on our <code>Qwen3-8B</code> experiment. Rather than perturbing coefficients blindly, the agent followed a disciplined <strong>single-variable scientific loop</strong>: in each round it combined the precomputed 399-tensor FP32 geometry with the prior round's validation scores and failure diagnostics (truncations, parse failures, and response lengths), stated one explicit mechanistic hypothesis, changed a single isolated factor in the merge recipe, and kept or discarded the change based on validation evidence.</p>
 
     <div class="table-wrap">
