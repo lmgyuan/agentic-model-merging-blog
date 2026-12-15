@@ -353,7 +353,7 @@
       <li><a href="#motivation">1. Motivation</a></li>
       <li><a href="#setup">2. Setup &amp; Method</a></li>
       <li><a href="#results">3. Main Results (8B)</a></li>
-      <li><a href="#scaling">4. Compute &amp; Scaling</a></li>
+      <li><a href="#scaling">4. Compute &amp; 32B Application</a></li>
       <li><a href="#artifacts">5. Experts vs. Merged</a></li>
       <li><a href="#limitations">6. Limitations</a></li>
       <li><a href="#appendix-8b">Appendix A: 8B Agent Trace</a></li>
@@ -595,9 +595,9 @@
     <p>For a detailed round-by-round breakdown of what the Codex agent inspected, which hypotheses it formulated, what single-variable recipe edits it tested, and why it accepted or discarded each round on <code>Qwen3-8B</code>, see <a href="#appendix-8b">Appendix A: Round-by-Round Agent Behavior</a> at the end of this post.</p>
 
     <!-- ============================================================ -->
-    <!-- SECTION 04: COMPUTE & SCALING ANALYSIS                       -->
+    <!-- SECTION 04: COMPUTE EFFICIENCY & APPLICATION TO LARGER MODELS -->
     <!-- ============================================================ -->
-    <h2 id="scaling"><span class="sec-num">04</span>Compute &amp; Scaling Analysis</h2>
+    <h2 id="scaling"><span class="sec-num">04</span>Compute Efficiency &amp; Application to Larger Models</h2>
 
     <h3>4.1 Compute Efficiency: Exact FLOPs and Measured H100-Hours (8B)</h3>
     <p>To compare efficiency independently of hardware or framework utilization, we computed exact per-sequence algorithmic FLOPs directly from the archived prompt and completion token logs ($N_{\text{active}} = 7.568\text{B}$ excluding input embeddings, $L = 36$ layers, $d = 4096$), including both linear projections and quadratic causal attention:</p>
@@ -636,8 +636,8 @@
       <figcaption><strong>Figure 3.</strong> Compute efficiency relative to Local MOPD (<code>1.0×</code>) vs. held-out 3-domain average accuracy on <code>Qwen3-8B</code> (top-right is better; zero-compute static merges omitted). Agentic Merge sits alone in the top-right corner — achieving 58.7% (+4.2 points above the oracle specialist average) with 1.87× fewer FLOPs and 3.83× fewer H100-hours than MOPD.</figcaption>
     </figure>
 
-    <h3>4.2 Scaling 4× to Frontier 32B Reasoning Specialists</h3>
-    <p>Does agentic merging hold up when scaling 4× to <strong>32B long-thinking reasoning models</strong> on much harder tasks? We merged two open 32B specialists built on the <code>Qwen2.5-32B</code> family — <code>nvidia/OpenMath-Nemotron-32B</code> (trained from Base) and <code>nvidia/OpenCodeReasoning-1.1-32B</code> (trained from Instruct) — and evaluated on held-out <strong>Olympiad Math</strong> (AIME 2025 + HMMT, 60 problems) and <strong>Hard Code</strong> (LiveCodeBench v5 Medium/Hard, 66 problems) with a 32,768-token thinking budget.</p>
+    <h3>4.2 Application to Larger 32B Reasoning Specialists</h3>
+    <p>Does agentic merging hold up when applied to <strong>larger 32B long-thinking reasoning models</strong> on much harder tasks? We merged two open 32B specialists built on the <code>Qwen2.5-32B</code> family — <code>nvidia/OpenMath-Nemotron-32B</code> (trained from Base) and <code>nvidia/OpenCodeReasoning-1.1-32B</code> (trained from Instruct) — and evaluated on held-out <strong>Olympiad Math</strong> (AIME 2025 + HMMT, 60 problems) and <strong>Hard Code</strong> (LiveCodeBench v5 Medium/Hard, 66 problems) with a 32,768-token thinking budget.</p>
 
     <p>Across a 6-round search that also tracked broad-capability guardrails on a small development split, <code>GPT-6.2 with Codex</code> discovered a surgical <strong>parent-aware recipe</strong> (winning at Round 5): $I + 0.75(I - B) + a(M - B) + b(C - I)$, which explicitly accounts for each expert's training parent ($B$ = Base, $I$ = Instruct), strengthens Math in middle MLPs (layers 16–47), tapers late layers (48–63), and blends <strong>1,409 indentation-token output rows</strong> 75% toward Code to eliminate mixed-indentation syntax errors caused by the two experts using spaces vs. tabs. For a detailed turn-by-turn explanation of what the agent inspected, modified, and discovered across all 6 rounds on <code>Qwen2.5-32B</code> — including which rounds fixed format/termination issues versus which drove non-format reasoning gains — see <a href="#appendix-32b">Appendix B: Round-by-Round Agent Behavior &amp; Takeaways (Qwen2.5-32B)</a>.</p>
 
