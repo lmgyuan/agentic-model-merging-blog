@@ -631,28 +631,27 @@ Write a deterministic, standalone CPU script at `.../round_01/round_01_merge.py`
             <th>Method</th>
             <th>Gradient Updates</th>
             <th>Dev Evals (16K, n=3)</th>
-            <th>8×H100 Search Wall Time</th>
-            <th>Dev Macro-5 (%)</th>
+            <th>GPU Hours</th>
             <th>Held-Out 11-Suite Avg (%)</th>
           </tr>
         </thead>
         <tbody>
-          <tr><td>Static Task Arithmetic ($\gamma=1.0$)</td><td>0</td><td>0</td><td>0.0 h (CPU only)</td><td>—</td><td>62.62</td></tr>
-          <tr><td>CMA-ES 7D (uninformed TIES box)</td><td>0</td><td>12 (pop 4 × gen 3)</td><td>15.6 h</td><td>52.05</td><td>65.11</td></tr>
-          <tr><td>Mix RL (<code>M2RL-RL_Multi</code>)</td><td>Full RL run</td><td>—</td><td>Online multi-domain RL</td><td>—</td><td>67.68</td></tr>
-          <tr><td>MOPD (<code>M2RL-MT_OPD</code>)</td><td>Full OPD run</td><td>—</td><td>5-teacher on-policy distill</td><td>—</td><td>69.97</td></tr>
-          <tr class="hl"><td>Agentic Merge (Zero-Hint, Ours)</td><td>0</td><td>12 (+12 Codex turns)</td><td>12.0 h</td><td><strong>67.19</strong></td><td><strong>71.54</strong></td></tr>
+          <tr><td>Static Task Arithmetic ($\gamma=1.0$)</td><td>0</td><td>0</td><td>0.0 (CPU only)</td><td>62.62</td></tr>
+          <tr><td>CMA-ES 7D (uninformed TIES)</td><td>0</td><td>12 (pop 4 × gen 3)</td><td>109.8 H100-hrs</td><td>65.11</td></tr>
+          <tr><td>Mix RL (<code>M2RL-RL_Multi</code>)</td><td>1,000 steps</td><td>—</td><td>10,050.6<sup>†</sup></td><td>67.68</td></tr>
+          <tr><td>MOPD (<code>M2RL-MT_OPD</code>)</td><td>300 steps</td><td>—</td><td>1,451.9<sup>†</sup></td><td>69.97</td></tr>
+          <tr class="hl"><td>Agentic Merge (Zero-Hint, Ours)</td><td>0</td><td>12 (+12 Codex turns)</td><td><strong>95.5 H100-hrs</strong></td><td><strong>71.54</strong></td></tr>
         </tbody>
       </table>
-      <div class="table-cap"><strong>Table 2.</strong> Matched-budget search comparison on <code>Qwen3-4B Thinking</code> (8× NVIDIA H100 80GB). Both Agentic Merge and CMA-ES ran exactly 12 full evaluations on the identical 2,500-item Nemotron dev split (7,500 samples/eval). Specialist training is a shared sunk cost across Static TA, CMA-ES, MOPD, and Agentic Merge; the 12 external <code>GPT-6.3 + Codex</code> API calls are noted separately.</div>
+      <div class="table-cap"><strong>Table 2.</strong> Compute comparison on <code>Qwen3-4B Thinking</code>. CMA-ES and Agentic Merge are measured directly on 8× NVIDIA H100 80GB across the exact same 12 evaluations on the 2,500-item Nemotron dev split (<code>13.73 h</code> vs. <code>11.94 h</code> wall time). <sup>†</sup>GPU-hours for <code>M2RL-RL_Multi</code> (trained directly from <code>M2RL-SFT</code>) and <code>M2RL-MT_OPD</code> (post-specialist distillation) are taken from <a href="https://arxiv.org/abs/2602.12566" target="_blank" rel="noopener"><em>To Mix or To Merge?</em></a> (arXiv:2602.12566), where training the five individual RL specialists totals <code>15,778.5</code> GPU-hours (a shared sunk cost across Static TA, CMA-ES, MOPD, and Agentic Merge). The 12 external <code>GPT-6.3 + Codex</code> API calls are accounted separately.</div>
     </div>
 
-    <p>Why did Agentic Merge beat matched-budget CMA-ES by <strong>+6.43 points</strong> on held-out 11-Suite accuracy (and <strong>+15.14 points</strong> on dev) while actually using <strong>23% less GPU wall time</strong> (<code>12.0 h</code> vs. <code>15.6 h</code>)?</p>
+    <p>Agentic Merge outperforms full <code>MT-OPD</code> by <strong>+1.57 points</strong> using <strong>~15× fewer post-specialist GPU-hours</strong> (<code>95.5</code> vs. <code>1,451.9</code> GPU-hours) and beats matched-budget CMA-ES by <strong>+6.43 points</strong> while using <strong>13% fewer H100-hours</strong> (<code>95.5</code> vs. <code>109.8</code> H100-hours). Three factors explain this gap:</p>
 
     <ul>
       <li><strong>No manual search-space design:</strong> A standard uninformed evolutionary merging setup (7D CMA-ES over 5 weights, global scale $\gamma \in [0, 4.0]$, and TIES trim density, initialized around $\gamma=1.0$) faces three structural limitations on these experts: TIES sign-voting attenuates orthogonal RL updates, the $\gamma \le 4.0$ cap cannot represent Agentic Merge's sum of <code>4.625</code>, and 12 black-box evaluations are insufficient to move far from a low-scale initialization (CMA-ES's best candidate <code>C09</code> converged to TIES <code>density=0.34, γ=1.48</code> with IF weight <code>0.002</code>, explaining its <code>49.9%</code> IFBench and <code>66.1%</code> BFCL v3 scores).</li>
       <li><strong>Even given Agentic's exact operator post-hoc, fixed-space search cannot discover token edits:</strong> In an internal upper-bound check where we rebuilt CMA-ES <em>after</em> observing our agentic results — replacing TIES with Dense Task Arithmetic and centering a 5D search space directly on <code>[0, 1.5]^5</code> — 12-eval CMA-ES improved substantially on dev (peaking at <code>64.52%</code>, close to Agentic's pure-dense Round 3 score of <code>64.76%</code>), yet still remained <strong>−2.67 points below</strong> Agentic Round 11 (<code>67.19%</code>) because a fixed numerical optimizer cannot inspect rollout text and introduce the 11-row tied-embedding edit.</li>
-      <li><strong>Shorter thinking accelerates search itself:</strong> Because Agentic Merge's Round 5–11 discourse edits reduced dev truncation from <code>21.7%</code> to <code>15.5%</code>, its per-round 8×H100 evaluation time decreased from <code>65 min</code> in Round 4 to <code>54 min</code> in Round 12 — whereas CMA-ES's higher-truncation candidates averaged <code>85 min</code> per evaluation.</li>
+      <li><strong>Shorter thinking accelerates search itself:</strong> Because Agentic Merge's Round 5–11 discourse edits reduced dev truncation from <code>21.7%</code> to <code>15.5%</code>, its per-round 8×H100 evaluation time decreased from <code>65 min</code> in Round 4 to <code>54 min</code> in Round 12 (averaging <code>59.7 min</code>) — whereas CMA-ES's higher-truncation candidates averaged <code>68.6 min</code> per evaluation.</li>
     </ul>
 
     <!-- ============================================================ -->
@@ -711,7 +710,7 @@ Write a deterministic, standalone CPU script at `.../round_01/round_01_merge.py`
     <ul>
       <li><strong>Competitive coding still slightly favors full distillation:</strong> On official <code>starter_code</code> LiveCodeBench, Agentic Merge (<code>55.90%</code> v6, <code>62.38%</code> v5) trails full <code>MT-OPD</code> (<code>57.33%</code> v6, <code>65.87%</code> v5) by <code>1.4–3.5 pp</code>, despite roughly halving LCB truncation. Investigating whether layerwise code weighting or code-aware dev diagnostics closes this gap is an open direction.</li>
       <li><strong>Single backbone family &amp; scale in this study:</strong> This post focuses exclusively on the controlled 5-domain <code>Qwen3-4B Thinking</code> (M2RL) suite so that every baseline — Static TA, matched-budget CMA-ES, Mix RL, and full MOPD — shares the exact same modern Thinking backbone, zero-hint prompt, and unseen OOD suites. Extending the same protocol to newer and larger Thinking families (such as <code>Qwen3.5</code> and <code>32B+</code> models) is an immediate next step.</li>
-      <li><strong>Shared specialist sunk cost and external agent compute:</strong> Like MOPD and CMA-ES, Agentic Merging assumes domain specialists already exist (treating specialist RL training as a shared sunk cost). Its <code>12.0 h</code> of 8×H100 evaluation time measures local GPU compute and excludes the 12 external API reasoning calls made by <code>GPT-6.3 + Codex</code>.</li>
+      <li><strong>Shared specialist sunk cost and external agent compute:</strong> Like MOPD and CMA-ES, Agentic Merging assumes domain specialists already exist (treating specialist RL training as a shared sunk cost). Its <code>95.5</code> H100-hours (<code>11.94 h</code> on 8×H100) measure local GPU evaluation compute and exclude the 12 external API reasoning calls made by <code>GPT-6.3 + Codex</code>.</li>
       <li><strong>Controlled ablation of dense merge vs. embedding edit on held-out test:</strong> On the 5-domain dev split, we measured both phases directly (<code>Round 3</code> pure dense merge = <code>64.76%</code>; <code>Round 11</code> dense merge + 11-row edit = <code>67.19%</code>, <code>+2.43 pp</code>). Evaluating <code>Round 3</code> directly on all 11 held-out suites will further separate how much of the held-out gain over MOPD comes from orthogonal dense addition versus the 11-row discourse edit.</li>
     </ul>
 
