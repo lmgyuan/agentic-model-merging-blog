@@ -377,7 +377,7 @@
 
     <section class="tldr" id="tldr">
       <div class="tldr-head">TL;DR</div>
-      <p>Given five reinforcement-learning specialists built on <code>Qwen3-4B Thinking</code> (<strong>Math</strong>, <strong>Code</strong>, <strong>Science</strong>, <strong>Instruction Following</strong>, and <strong>Agent / Tool Use</strong>) and an 8-line prompt containing <strong>zero merging hints</strong>, <code>GPT-6.3 with Codex</code> iteratively inspected weight geometry, diagnosed validation truncation logs, and wrote standalone CPU merge scripts — producing a single checkpoint that outperforms full multi-teacher distillation (MOPD), multi-domain RL, matched-budget evolutionary search (CMA-ES), and every active specialist average with <strong>zero gradient updates</strong>.</p>
+      <p>Given five reinforcement-learning specialists built on <code>Qwen3-4B Thinking</code> (<strong>Math</strong>, <strong>Code</strong>, <strong>Science</strong>, <strong>Instruction Following</strong>, and <strong>Agent / Tool Use</strong>) and a <strong>short prompt describing only the merging goal and previous turns' results</strong> (with zero merging hints), <code>GPT-6.3 with Codex</code> iteratively inspected weight geometry, diagnosed validation truncation logs, and wrote standalone CPU merge scripts — producing a single checkpoint that outperforms full multi-teacher distillation (MOPD), multi-domain RL, matched-budget evolutionary search (CMA-ES), and every active specialist average with <strong>zero gradient updates</strong>.</p>
       <ul>
         <li><strong>Beats full MOPD and Mix RL across 11 held-out suites:</strong> Reaches <strong>71.54%</strong> overall average accuracy — ahead of full multi-teacher distillation <strong>MOPD (69.97%, +1.57 pp)</strong>, <strong>Oracle Domain Specialists (68.35%, +3.19 pp)</strong>, <strong>Mix RL (67.68%, +3.86 pp)</strong>, and <strong>Static Task Arithmetic (62.62%, +8.92 pp)</strong> — ranking <strong>#1</strong> on AIME '26 (70.7%), AIME '25 (65.1%), IFBench (72.3%), IFEval (95.1%), and 3 strictly unseen OOD benchmarks (74.4%).</li>
         <li><strong>Beats matched-budget CMA-ES by +6.43 points:</strong> Under the exact same budget of <strong>12 development evaluations</strong> on the exact same 5-domain validation split, standard 7D CMA-ES reaches <strong>65.11%</strong> held-out accuracy (<code>52.05%</code> dev), while Agentic Merge reaches <strong>71.54%</strong> (<code>67.19%</code> dev) and finishes <strong>23% faster</strong> in total GPU wall time.</li>
@@ -414,7 +414,7 @@
     <h2 id="setup"><span class="sec-num">02</span>Setup &amp; Method</h2>
 
     <h3>How the Zero-Hint Agentic Merge Loop Works</h3>
-    <p>Given a shared SFT anchor $W_{\text{SFT}}$, its pretrained parent $W_{\text{base}}$, and five single-domain RL specialists $\{W_i\}_{i=1}^5$, each specialist defines a task vector $\Delta W_i = W_i - W_{\text{SFT}}$. Rather than handing the agent a fixed YAML schema or suggesting candidate merging methods, we give it an <strong>8-line zero-method-hint prompt</strong>:</p>
+    <p>Given a shared SFT anchor $W_{\text{SFT}}$, its pretrained parent $W_{\text{base}}$, and five single-domain RL specialists $\{W_i\}_{i=1}^5$, each specialist defines a task vector $\Delta W_i = W_i - W_{\text{SFT}}$. Rather than handing the agent a fixed YAML schema or suggesting candidate merging methods, we give it a <strong>short prompt describing only the merging goal and previous turns' results</strong> (with zero merging hints):</p>
 
     <div class="prompt-box">
       <div class="prompt-label">Exact Round 1 Prompt (Zero Method Hints)</div>
@@ -458,7 +458,7 @@ Write a deterministic, standalone CPU script at `.../round_01/round_01_merge.py`
         <!-- Input 2 -->
         <rect x="20" y="122" width="172" height="66" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
         <text x="106" y="144" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="#18181b">Zero-Hint Objective</text>
-        <text x="106" y="161" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.8" fill="#475569">8-line prompt, no recipes</text>
+        <text x="106" y="161" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.8" fill="#475569">Goal + prior results only</text>
         <text x="106" y="176" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.8" fill="#64748b">Free Python merge code</text>
 
         <!-- Input 3 -->
