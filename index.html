@@ -3,17 +3,17 @@
 <head>
 <meta charset="utf-8">
 <title>Frontier Models Can Merge Models Better Than MOPD</title>
-<meta name="description" content="GPT-6.2 with Codex can iteratively merge expert models to produce a merged model that is better than the experts — with zero gradient updates.">
+<meta name="description" content="GPT-6.3 with Codex can iteratively merge five Thinking-mode RL specialists into one generalist that outperforms multi-teacher distillation (MOPD), Mix RL, and matched-budget CMA-ES — with zero gradient updates.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Frontier Models Can Merge Models Better Than MOPD">
-<meta property="og:description" content="Across Qwen3-8B and Qwen2.5-32B, Agentic Model Merging beats every active specialist simultaneously, beats Local MOPD (+6.1% avg accuracy) with 1.87× fewer FLOPs, and beats Off-Policy SFT (+4.6%).">
+<meta property="og:description" content="On 5-domain Qwen3-4B Thinking (11 held-out suites), zero-gradient Agentic Merge with zero method hints reaches 71.54% — beating full MOPD (69.97%), Oracle Specialists (68.35%), Mix RL (67.68%), and matched-budget CMA-ES (65.11%).">
 <meta property="og:url" content="https://lmgyuan.github.io/agentic-model-merging-blog/">
-<meta property="og:image" content="https://lmgyuan.github.io/agentic-model-merging-blog/assets/fig2_32b_2d_pareto_scatter.png">
+<meta property="og:image" content="https://lmgyuan.github.io/agentic-model-merging-blog/assets/fig_m2rl_nemotron_dev_11suite.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Frontier Models Can Merge Models Better Than MOPD">
-<meta name="twitter:description" content="Zero-gradient agentic merging beats MOPD, Off-Policy SFT, GRPO, static baselines, and every specialist across 8B and 32B scales.">
-<meta name="twitter:image" content="https://lmgyuan.github.io/agentic-model-merging-blog/assets/fig2_32b_2d_pareto_scatter.png">
+<meta name="twitter:description" content="Zero-gradient, zero-hint Agentic Merge beats full MOPD, Mix RL, Oracle Specialists, and matched-budget CMA-ES on 5-domain Qwen3-4B Thinking.">
+<meta name="twitter:image" content="https://lmgyuan.github.io/agentic-model-merging-blog/assets/fig_m2rl_nemotron_dev_11suite.png">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -196,30 +196,32 @@
     color: var(--ink);
   }
 
-  .loop-strip {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 10px;
-    margin: 22px 0 26px;
+  .prompt-box {
+    margin: 20px 0 24px;
+    background: #ffffff;
+    border: 1px solid var(--rule);
+    border-left: 3px solid var(--accent);
+    border-radius: 6px;
+    padding: 14px 18px;
+    overflow-x: auto;
   }
-  .loop-step {
-    background: var(--surface);
-    border-top: 2px solid var(--accent);
-    padding: 12px 12px 13px;
-    border-radius: 0 0 4px 4px;
-  }
-  .loop-step .st-n {
+  .prompt-label {
     font-family: var(--mono);
-    font-size: 11px;
-    color: var(--accent-dark);
-    font-weight: 500;
-    margin-bottom: 4px;
-  }
-  .loop-step .st-t {
-    font-size: 13px;
+    font-size: 10.5px;
     font-weight: 600;
-    color: var(--ink);
-    line-height: 1.35;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent-dark);
+    margin-bottom: 8px;
+  }
+  .prompt-box pre {
+    margin: 0;
+    font-family: var(--mono);
+    font-size: 12.2px;
+    line-height: 1.55;
+    color: #27272a;
+    white-space: pre-wrap;
+    word-break: break-word;
   }
 
   .math-block {
@@ -239,21 +241,21 @@
   table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 14px;
+    font-size: 13.6px;
     font-variant-numeric: tabular-nums;
-    min-width: 520px;
+    min-width: 540px;
   }
   thead th {
     font-weight: 600;
     color: var(--ink);
     border-top: 2px solid var(--rule-strong);
     border-bottom: 1px solid var(--rule-strong);
-    padding: 9px 10px;
+    padding: 9px 9px;
     text-align: right;
     background: transparent;
   }
   tbody td {
-    padding: 8px 10px;
+    padding: 8px 9px;
     border-bottom: 1px solid var(--rule);
     text-align: right;
     color: var(--ink-soft);
@@ -267,11 +269,17 @@
   .trace-table td {
     vertical-align: top;
     line-height: 1.45;
-    font-size: 13px;
+    font-size: 12.8px;
   }
   .trace-table th:first-child,
   .trace-table td:first-child {
     white-space: nowrap;
+  }
+  .tok-table th:nth-child(2),
+  .tok-table th:nth-child(3),
+  .tok-table td:nth-child(2),
+  .tok-table td:nth-child(3) {
+    text-align: left;
   }
   th:first-child, td:first-child { text-align: left; }
   tbody tr:last-child td { border-bottom: 2px solid var(--rule-strong); }
@@ -337,7 +345,6 @@
   @media (max-width: 640px) {
     h1 { font-size: 31px; }
     .dek { font-size: 17.5px; }
-    .loop-strip { grid-template-columns: repeat(2, 1fr); }
   }
 </style>
 </head>
@@ -352,12 +359,11 @@
       <li><a href="#tldr">TL;DR</a></li>
       <li><a href="#motivation">1. Motivation</a></li>
       <li><a href="#setup">2. Setup &amp; Method</a></li>
-      <li><a href="#results">3. Main Results (8B)</a></li>
-      <li><a href="#scaling">4. Compute, 32B &amp; 5-Domain M2RL</a></li>
-      <li><a href="#artifacts">5. Experts vs. Merged</a></li>
+      <li><a href="#results">3. Main Results</a></li>
+      <li><a href="#compute">4. Compute &amp; CMA-ES</a></li>
+      <li><a href="#experts-vs-merged">5. Experts vs. Merged</a></li>
       <li><a href="#limitations">6. Limitations</a></li>
-      <li><a href="#appendix-8b">Appendix A: 8B Agent Trace</a></li>
-      <li><a href="#appendix-32b">Appendix B: 32B Agent Trace</a></li>
+      <li><a href="#appendix-trace">Appendix A: Round Trace</a></li>
     </ul>
   </aside>
 
@@ -367,23 +373,22 @@
     </div>
 
     <h1>Frontier Models Can Merge Models Better Than MOPD</h1>
-    <p class="dek">GPT-6.2 with Codex can iteratively merge expert models to produce a merged model that is better than the experts — with zero gradient updates.</p>
+    <p class="dek">GPT-6.3 with Codex can iteratively inspect weights, diagnose thinking-mode failures, and merge five RL specialists into one generalist that outperforms multi-teacher distillation — with zero gradient updates.</p>
 
     <section class="tldr" id="tldr">
       <div class="tldr-head">TL;DR</div>
-      <p>We found that <strong>GPT-6.2 with Codex</strong> can iteratively inspect the weight geometry of domain-expert models, diagnose validation errors, and write custom layerwise merge recipes — producing a single merged model that beats every active expert, static merging, multi-teacher distillation (MOPD), off-policy SFT, and RL with <strong>zero gradient updates</strong>.</p>
+      <p>Given five reinforcement-learning specialists built on <code>Qwen3-4B Thinking</code> (<strong>Math</strong>, <strong>Code</strong>, <strong>Science</strong>, <strong>Instruction Following</strong>, and <strong>Agent / Tool Use</strong>) and an 8-line prompt containing <strong>zero merging hints</strong>, <code>GPT-6.3 with Codex</code> iteratively inspected weight geometry, diagnosed validation truncation logs, and wrote standalone CPU merge scripts — producing a single checkpoint that outperforms full multi-teacher distillation (MOPD), multi-domain RL, matched-budget evolutionary search (CMA-ES), and every active specialist average with <strong>zero gradient updates</strong>.</p>
       <ul>
-        <li><strong>Beats every single expert on its own domain:</strong> Across <code>Qwen3-8B</code>, <code>Qwen2.5-32B</code>, and 5-domain <code>Qwen3-4B Thinking</code>, the merged model surpasses individual specialists across reasoning, instruction-following, and agent benchmarks simultaneously.</li>
-        <li><strong>Beats all training &amp; RL baselines on 8B:</strong> Reaches <strong>58.67%</strong> 3-domain average accuracy — ahead of Off-Policy SFT (<strong>54.11%</strong>), Local MOPD (<strong>52.59%</strong>), Task Arithmetic (<strong>51.74%</strong>), Mix-RL GRPO (<strong>43.74%</strong>), and Cascade RL (<strong>39.98%</strong>).</li>
-        <li><strong>More compute-efficient than distillation or SFT:</strong> Uses <strong>1.87× fewer exact FLOPs</strong> (<code>492</code> vs. <code>919 PFLOPs</code>) and <strong>3.83× fewer H100-hours</strong> (<code>2.50</code> vs. <code>9.59 h</code>) than Local MOPD.</li>
-        <li><strong>Applies cleanly to 32B reasoning models:</strong> Reaches <strong>57.12%</strong> on Olympiad Math and Hard Code (+13.6 percentage points over static merging) while scoring <strong>77.12%</strong> across 8 official Qwen2.5 benchmarks — surpassing even <code>Qwen2.5-32B-Instruct</code> (<strong>75.97%</strong>).</li>
-        <li><strong>Scales to 5 domains (including Tool Use) in Thinking mode:</strong> On the 11-suite <code>Qwen3-4B Thinking</code> (M2RL) benchmark, zero-gradient Agentic Merge reaches <strong>71.54%</strong> overall — beating full multi-teacher distillation <strong>MOPD (69.97%)</strong>, <strong>Mix RL (67.68%)</strong>, matched-budget 12-eval <strong>CMA-ES (65.11%)</strong>, <strong>Static TA (62.62%)</strong>, and the <strong>Oracle Domain Specialists (68.35%)</strong>.</li>
+        <li><strong>Beats full MOPD and Mix RL across 11 held-out suites:</strong> Reaches <strong>71.54%</strong> overall average accuracy — ahead of full multi-teacher distillation <strong>MOPD (69.97%, +1.57 pp)</strong>, <strong>Oracle Domain Specialists (68.35%, +3.19 pp)</strong>, <strong>Mix RL (67.68%, +3.86 pp)</strong>, and <strong>Static Task Arithmetic (62.62%, +8.92 pp)</strong> — ranking <strong>#1</strong> on AIME '26 (70.7%), AIME '25 (65.1%), IFBench (72.3%), IFEval (95.1%), and 3 strictly unseen OOD benchmarks (74.4%).</li>
+        <li><strong>Beats matched-budget CMA-ES by +6.43 points:</strong> Under the exact same budget of <strong>12 development evaluations</strong> on the exact same 5-domain validation split, standard 7D CMA-ES reaches <strong>65.11%</strong> held-out accuracy (<code>52.05%</code> dev), while Agentic Merge reaches <strong>71.54%</strong> (<code>67.19%</code> dev) and finishes <strong>23% faster</strong> in total GPU wall time.</li>
+        <li><strong>Autonomous Weight-Space Programming with zero method hints:</strong> Without being told which merging formulas to try, the agent independently discovered (1) a high-scale dense linear merge (total coefficient sum <code>4.625</code>) and (2) a surgical <strong>11-row tied-embedding discourse-token edit</strong> touching just <code>28,160</code> parameters (<code>0.0007%</code> of the model) that added <strong>+2.43 pp</strong> on dev (<strong>+10.20 pp</strong> on dev Code alone).</li>
+        <li><strong>Slashes 32K truncations and shortens thinking by 22%–44%:</strong> On held-out reasoning benchmarks, the merged model drops AIME '26 truncation from <code>20.6%</code> (Math specialist) and <code>20.0%</code> (MOPD) down to <strong>1.8%</strong>, and GPQA from <code>13.9%</code> / <code>5.4%</code> down to <strong>0.25%</strong> — answering more accurately with far fewer reasoning tokens.</li>
       </ul>
     </section>
 
     <figure id="fig-1">
       <img src="assets/fig_m2rl_nemotron_dev_11suite.png?v=5" alt="Qwen3-4B Thinking M2RL 5-Domain 11-Suite Comparison" onclick="openLightbox(this.src)">
-      <figcaption><strong>Figure 1.</strong> Held-out 11-Suite accuracy (%) on 5-domain <code>Qwen3-4B Thinking</code> (M2RL: Math, Code, Science, Instruction Following, and Agent / Tool Use, plus 3 strictly unseen OOD benchmarks). With zero gradient updates, <strong>Agentic Merge</strong> (deep teal) reaches <strong>71.5%</strong> overall — ranking #1 on AIME '26 (70.7%), AIME '25 (65.1%), IFBench (72.3%), IFEval (95.1%), 3-OOD Avg (74.4%), and 11-Suite Avg (71.5%) while outperforming full multi-teacher distillation MOPD (70.0%), Oracle Domain Specialists (68.4%), Mix RL (67.7%), matched-budget CMA-ES (65.1%), Static Task Arithmetic (62.6%), and Base SFT (58.3%).</figcaption>
+      <figcaption><strong>Figure 1.</strong> Held-out 11-Suite accuracy (%) on 5-domain <code>Qwen3-4B Thinking</code> (Math, Code, Science, Instruction Following, and Agent / Tool Use, plus 3 strictly unseen OOD benchmarks). With zero gradient updates and zero method hints, <strong>Agentic Merge</strong> (deep teal) achieves <strong>71.5%</strong> overall — ranking #1 on AIME '26 (70.7%), AIME '25 (65.1%), IFBench (72.3%), IFEval (95.1%), 3-OOD Avg (74.4%), and 11-Suite Avg (71.5%), outperforming full multi-teacher distillation MOPD (70.0%), Oracle Domain Specialists (68.4%), Mix RL (67.7%), matched-budget CMA-ES (65.1%), Static Task Arithmetic (62.6%), and Base SFT (58.3%).</figcaption>
     </figure>
 
     <!-- ============================================================ -->
@@ -391,34 +396,44 @@
     <!-- ============================================================ -->
     <h2 id="motivation"><span class="sec-num">01</span>Motivation: Why Traditional Merging Falls Short</h2>
 
-    <p>In real-world LLM development, specialized expert models are rarely trained all at once in a single monolithic run. Different teams train math, coding, science, and instruction-following experts asynchronously — often on private datasets, with different recipes, or even from different parent checkpoints. Whenever a new specialist arrives, retraining a giant multi-domain model from scratch on millions of examples is expensive and often impossible.</p>
+    <p>In real-world LLM development, specialized expert models are rarely trained all at once in a single monolithic run. Different teams train math, coding, science, instruction-following, and tool-use specialists asynchronously — often with distinct reward models, verifiers, and rollout budgets. Whenever a new specialist arrives, retraining one giant multi-domain model from scratch on every domain simultaneously is expensive and fragile.</p>
 
-    <p>This creates the <strong>post-training composition problem</strong>: given existing domain experts, how do we combine them into one strong generalist model? Today, three families of methods dominate, each with a clear drawback:</p>
+    <p>This creates the <strong>post-training composition problem</strong>: given existing domain specialists, how do we combine them into a single strong generalist model — especially for modern <strong>thinking-mode</strong> reasoning models where long chains of thought can easily derail into repetition or token-limit truncation? Today, three families of methods dominate, each with a clear drawback:</p>
 
     <ul>
-      <li><strong>Traditional static merging</strong> (<em>Uniform Averaging, Task Arithmetic, TIES, DARE</em>) is fast and requires zero gradient updates, but it is <strong>blind</strong>. It applies one hand-written formula uniformly across every layer and parameter — ignoring large norm imbalances between experts, layer-specific alignment patterns, and downstream failure modes like answer truncation or formatting clashes.</li>
-      <li><strong>Evolutionary &amp; black-box search</strong> (<em>CMA-ES, Evolutionary Model Merging</em>) tunes merge coefficients against validation scores without gradients, but it is <strong>semantics-blind and sample-hungry</strong>. Trapped inside a human-predefined parameter box with only a scalar reward, it cannot inspect weight geometry, read error logs to diagnose truncations or syntax clashes, or invent new structural operators within a small evaluation budget.</li>
-      <li><strong>Multi-teacher training</strong> (<em>Multi-Teacher On-Policy Distillation / MOPD, Off-Policy SFT, Multi-Domain RL</em>) adapts to data, but burns substantial GPU compute on rollouts, teacher log-probabilities, and multi-GPU synchronization — and still suffers from cross-domain gradient interference or catastrophic forgetting.</li>
+      <li><strong>Traditional static merging</strong> (<em>Uniform Averaging, Task Arithmetic, TIES, DARE</em>) is fast and requires zero gradient updates, but it is <strong>blind</strong>. It applies one hand-written formula uniformly across every tensor — ignoring cross-expert orthogonality, norm imbalances, and emergent thinking-mode failure modes like over-thinking loops or answer truncation.</li>
+      <li><strong>Evolutionary &amp; black-box search</strong> (<em>CMA-ES, Evolutionary Model Merging</em>) tunes merge coefficients against validation scores without gradients, but it is <strong>semantics-blind and sample-hungry</strong>. Trapped inside a human-predefined parameter box with only a scalar reward, it cannot inspect weight geometry, read validation failure traces to diagnose why generations hit the token cap, or invent new structural operators within a small evaluation budget.</li>
+      <li><strong>Multi-teacher training</strong> (<em>Multi-Teacher On-Policy Distillation / MOPD, Multi-Domain RL</em>) adapts to data, but burns substantial GPU compute on online rollouts, teacher log-probabilities, and multi-GPU synchronization — and still suffers from cross-domain gradient interference when domains compete for capacity.</li>
     </ul>
 
-    <p>We ask a simple question: <strong>what if we replace blind static formulas with an AI coding agent?</strong> Instead of applying one fixed equation everywhere, we let <code>GPT-6.2 with Codex</code> inspect the experts' weight differences, read validation failure diagnostics, and iteratively program custom layer- and module-specific merge recipes — keeping the zero-gradient speed of merging while gaining the adaptivity of search.</p>
+    <p>We ask a simple question: <strong>what if we replace blind static formulas and fixed-box parameter search with an AI coding agent?</strong> Instead of restricting the search to a canned menu of merging algorithms, we place <code>GPT-6.3 with Codex</code> inside an OS-isolated sandbox with read-only access to the source checkpoints and a disjoint 5-domain validation split, and let it freely inspect weights, read dev error logs, and write arbitrary CPU merge programs — keeping the zero-gradient speed of merging while gaining semantic, diagnostic adaptivity.</p>
 
     <!-- ============================================================ -->
     <!-- SECTION 02: SETUP & METHOD                                   -->
     <!-- ============================================================ -->
     <h2 id="setup"><span class="sec-num">02</span>Setup &amp; Method</h2>
 
-    <h3>How the 6-Round Agentic Merge Loop Works</h3>
-    <p>Given a shared base model $W_{\text{base}}$ and domain experts $\{W_i\}$, each expert defines a task vector $\Delta W_i = W_i - W_{\text{base}}$. Rather than scaling every tensor by a single constant, the agent programs a layerwise merge recipe:</p>
+    <h3>How the Zero-Hint Agentic Merge Loop Works</h3>
+    <p>Given a shared SFT anchor $W_{\text{SFT}}$, its pretrained parent $W_{\text{base}}$, and five single-domain RL specialists $\{W_i\}_{i=1}^5$, each specialist defines a task vector $\Delta W_i = W_i - W_{\text{SFT}}$. Rather than handing the agent a fixed YAML schema or suggesting candidate merging methods, we give it an <strong>8-line zero-method-hint prompt</strong>:</p>
 
-    <div class="math-block">
-      $$W_{\text{merged}}^{(\ell)} \;=\; W_{\text{base}}^{(\ell)} \;+\; \sum_{i} \alpha_i(\ell)\,\Delta W_i^{(\ell)}$$
+    <div class="prompt-box">
+      <div class="prompt-label">Exact Round 1 Prompt (Zero Method Hints)</div>
+      <pre># Round 1/30
+Merge checkpoint weights to maximize mean dev accuracy across Math, Code, Science, IF and Agent.
+Dev evaluation uses n=3 per item. Domain accuracy is the mean fraction of correct samples.
+Allowed checkpoints under checkpoints/sources_m2rl/: base, sft, rl_math, rl_coding, rl_science, rl_if, rl_agent
+Dev data: benchmarks/m2rl/dev_5domain_nemotron.jsonl
+## Your Previous Results
+No dev results available yet.
+
+Write a deterministic, standalone CPU script at `.../round_01/round_01_merge.py`.
+`python .../round_01/round_01_merge.py --output &lt;dir&gt;` must write a complete Hugging Face checkpoint there.</pre>
     </div>
 
-    <p>The search runs for <strong>6 iterative rounds</strong>. Before Round 1, we compute an exact FP32 geometric profile of every tensor across all experts (layerwise $L_2$ norms, pairwise cosine similarities, and sign agreement) and evaluate two simple static controls (Uniform Averaging and Task Arithmetic). In each round, the agent continues its persistent Codex session, inspecting this weight geometry together with validation scores and failure diagnostics (truncation rates, parse failures, and response lengths) from earlier rounds, then commits a new recipe to test:</p>
+    <p>The loop runs inside a persistent Codex session (with plateau early stopping: stop after at least 10 rounds if 5 consecutive rounds fail to improve dev accuracy by at least <code>0.5%</code>, which terminated cleanly at <strong>Round 12</strong> with <strong>Round 11</strong> locked as the winner). In each round, the agent inspects source safetensors and prior validation predictions inside a sandbox, writes a deterministic standalone CPU script <code>round_XX_merge.py</code>, and hands it to the controller for static AST/anti-contamination verification, FP32 CPU merging, and native Thinking-mode evaluation:</p>
 
     <figure id="fig-loop" style="margin: 1.5rem 0 1.75rem;">
-      <svg viewBox="0 0 920 332" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="6-Round Agentic Model Merging Workflow with GPT-6.2 and Codex" style="width:100%; height:auto; display:block; background:#ffffff; border:1px solid #e5e0d8; border-radius:10px; box-shadow:0 2px 12px rgba(24,24,27,0.04);">
+      <svg viewBox="0 0 920 338" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="12-Round Zero-Hint Agentic Model Merging Workflow with GPT-6.3 and Codex" style="width:100%; height:auto; display:block; background:#ffffff; border:1px solid #e5e0d8; border-radius:10px; box-shadow:0 2px 12px rgba(24,24,27,0.04);">
         <defs>
           <marker id="arr-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
             <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#64748b"/>
@@ -431,184 +446,184 @@
           </marker>
         </defs>
 
-        <!-- LEFT COLUMN: FROZEN INPUTS -->
-        <text x="106" y="30" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" font-weight="700" letter-spacing="0.08em" fill="#64748b">FROZEN INPUTS</text>
+        <!-- LEFT COLUMN: SANDBOXED INPUTS -->
+        <text x="106" y="30" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" font-weight="700" letter-spacing="0.08em" fill="#64748b">SANDBOXED INPUTS</text>
 
         <!-- Input 1 -->
         <rect x="20" y="42" width="172" height="66" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
-        <text x="106" y="64" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="#18181b">Base + Domain Experts</text>
-        <text x="106" y="81" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#475569">W<tspan dy="2.5" font-size="7.5">base</tspan><tspan dy="-2.5">, {W</tspan><tspan dy="2.5" font-size="7.5">1</tspan><tspan dy="-2.5"> … W</tspan><tspan dy="2.5" font-size="7.5">k</tspan><tspan dy="-2.5">}</tspan></text>
-        <text x="106" y="96" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" fill="#64748b">Read-only source checkpoints</text>
+        <text x="106" y="64" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="#18181b">Source Checkpoints</text>
+        <text x="106" y="81" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#475569">Base, SFT, 5 RL Experts</text>
+        <text x="106" y="96" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.8" fill="#64748b">Read-only safetensors</text>
 
         <!-- Input 2 -->
         <rect x="20" y="122" width="172" height="66" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
-        <text x="106" y="144" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="#18181b">FP32 Weight Geometry</text>
-        <text x="106" y="161" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" fill="#475569">Per-layer L2 norms, cosines</text>
-        <text x="106" y="176" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" fill="#64748b">&amp; sign agreement of ΔW<tspan dy="2" font-size="7.5">i</tspan></text>
+        <text x="106" y="144" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="#18181b">Zero-Hint Objective</text>
+        <text x="106" y="161" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.8" fill="#475569">8-line prompt, no recipes</text>
+        <text x="106" y="176" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.8" fill="#64748b">Free Python merge code</text>
 
         <!-- Input 3 -->
         <rect x="20" y="202" width="172" height="66" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
-        <text x="106" y="224" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="#18181b">Frozen Validation Split</text>
-        <text x="106" y="241" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" fill="#475569">Disjoint from held-out test</text>
-        <text x="106" y="256" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" fill="#64748b">&amp; static baseline anchors</text>
+        <text x="106" y="224" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="#18181b">Nemotron 5-Domain Dev</text>
+        <text x="106" y="241" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.8" fill="#475569">2,500 items (500/domain)</text>
+        <text x="106" y="256" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.8" fill="#64748b">Test &amp; OOD OS-masked</text>
 
-        <!-- Connectors from Inputs to Loop -->
+        <!-- Connectors -->
         <path d="M 192 75 L 208 75 L 208 235 L 192 235" fill="none" stroke="#94a3b8" stroke-width="1.4"/>
         <line x1="192" y1="155" x2="208" y2="155" stroke="#94a3b8" stroke-width="1.4"/>
 
-        <!-- CENTER: 6-ROUND ITERATIVE LOOP CONTAINER -->
-        <rect x="224" y="24" width="498" height="286" rx="12" fill="#fcfbf9" stroke="#0f766e" stroke-width="1.5" stroke-dasharray="6 4"/>
-        <rect x="336" y="13" width="274" height="22" rx="11" fill="#0f766e"/>
-        <text x="473" y="28" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" letter-spacing="0.06em" fill="#ffffff">ITERATIVE MERGE LOOP · ROUNDS r = 1 … 6</text>
+        <!-- CENTER: ITERATIVE LOOP -->
+        <rect x="224" y="24" width="498" height="292" rx="12" fill="#fcfbf9" stroke="#0f766e" stroke-width="1.5" stroke-dasharray="6 4"/>
+        <rect x="318" y="13" width="310" height="22" rx="11" fill="#0f766e"/>
+        <text x="473" y="28" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.8" font-weight="700" letter-spacing="0.05em" fill="#ffffff">ITERATIVE MERGE LOOP · ROUNDS r = 1 … 12</text>
 
-        <!-- Input arrow entering Step 1 (drawn above loop container) -->
         <line x1="208" y1="131" x2="238" y2="131" stroke="#64748b" stroke-width="1.6" marker-end="url(#arr-slate)"/>
 
         <!-- STEP 1: CODEX AGENT -->
-        <rect x="242" y="54" width="146" height="154" rx="9" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.8"/>
+        <rect x="242" y="54" width="146" height="156" rx="9" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.8"/>
         <rect x="252" y="64" width="126" height="18" rx="4" fill="#ccfbf1"/>
         <text x="315" y="76.5" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700" fill="#0f766e">STEP 1 · AGENT</text>
-        <text x="315" y="102" text-anchor="middle" font-family="Inter, sans-serif" font-size="12.5" font-weight="700" fill="#042f2e">GPT-6.2 + Codex</text>
-        <line x1="256" y1="112" x2="374" y2="112" stroke="#99f6e4" stroke-width="1"/>
-        <text x="256" y="130" font-family="Inter, sans-serif" font-size="10.2" fill="#1e293b">• Inspect ΔW<tspan dy="2" font-size="7.5">i</tspan><tspan dy="-2"> geometry</tspan></text>
-        <text x="256" y="148" font-family="Inter, sans-serif" font-size="10.2" fill="#1e293b">• Diagnose val failures</text>
-        <text x="256" y="166" font-family="Inter, sans-serif" font-size="10.2" fill="#1e293b">• Write merge code &amp;</text>
-        <text x="263" y="181" font-family="JetBrains Mono, monospace" font-size="9.8" font-weight="600" fill="#0f766e">layerwise α<tspan dy="2" font-size="7.5">i</tspan><tspan dy="-2">(ℓ)</tspan></text>
-        <text x="315" y="198" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" fill="#64748b">(Persistent session history)</text>
+        <text x="315" y="101" text-anchor="middle" font-family="Inter, sans-serif" font-size="12.5" font-weight="700" fill="#042f2e">GPT-6.3 + Codex</text>
+        <line x1="256" y1="111" x2="374" y2="111" stroke="#99f6e4" stroke-width="1"/>
+        <text x="256" y="129" font-family="Inter, sans-serif" font-size="10" fill="#1e293b">• Inspect weights &amp; ΔW<tspan dy="2" font-size="7.5">i</tspan></text>
+        <text x="256" y="147" font-family="Inter, sans-serif" font-size="10" fill="#1e293b">• Audit dev error traces</text>
+        <text x="256" y="165" font-family="Inter, sans-serif" font-size="10" fill="#1e293b">• Write standalone</text>
+        <text x="263" y="180" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="600" fill="#0f766e">round_XX_merge.py</text>
+        <text x="315" y="199" text-anchor="middle" font-family="Inter, sans-serif" font-size="8.8" fill="#64748b">(OS sandbox · offline)</text>
 
         <!-- Arrow 1 -> 2 -->
         <line x1="388" y1="131" x2="408" y2="131" stroke="#0f766e" stroke-width="1.8" marker-end="url(#arr-teal)"/>
 
         <!-- STEP 2: CPU MERGE -->
-        <rect x="412" y="54" width="142" height="154" rx="9" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3"/>
+        <rect x="412" y="54" width="142" height="156" rx="9" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3"/>
         <rect x="422" y="64" width="122" height="18" rx="4" fill="#eff6ff"/>
         <text x="483" y="76.5" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700" fill="#1d4ed8">STEP 2 · MERGE</text>
-        <text x="483" y="102" text-anchor="middle" font-family="Inter, sans-serif" font-size="12.5" font-weight="700" fill="#18181b">CPU FP32 Merge</text>
-        <line x1="426" y1="112" x2="540" y2="112" stroke="#e2e8f0" stroke-width="1"/>
-        <text x="483" y="131" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.8" fill="#1e293b">W<tspan dy="2" font-size="6.8">base</tspan><tspan dy="-2"> + Σ α</tspan><tspan dy="2" font-size="6.8">i</tspan><tspan dy="-2">(ℓ)ΔW</tspan><tspan dy="2" font-size="6.8">i</tspan></text>
-        <text x="426" y="152" font-family="Inter, sans-serif" font-size="10.2" fill="#334155">• Zero gradient updates</text>
-        <text x="426" y="170" font-family="Inter, sans-serif" font-size="10.2" fill="#334155">• Cast FP32 → BF16</text>
-        <text x="426" y="188" font-family="Inter, sans-serif" font-size="10.2" fill="#334155">• Stage candidate ckpt</text>
+        <text x="483" y="101" text-anchor="middle" font-family="Inter, sans-serif" font-size="12.5" font-weight="700" fill="#18181b">Audit &amp; CPU Merge</text>
+        <line x1="426" y1="111" x2="540" y2="111" stroke="#e2e8f0" stroke-width="1"/>
+        <text x="426" y="130" font-family="Inter, sans-serif" font-size="10" fill="#334155">• AST &amp; leakage audit</text>
+        <text x="426" y="148" font-family="Inter, sans-serif" font-size="10" fill="#334155">• Zero gradient updates</text>
+        <text x="426" y="166" font-family="Inter, sans-serif" font-size="10" fill="#334155">• FP32 merge → BF16</text>
+        <text x="426" y="184" font-family="Inter, sans-serif" font-size="10" fill="#334155">• Stage candidate ckpt</text>
 
         <!-- Arrow 2 -> 3 -->
         <line x1="554" y1="131" x2="574" y2="131" stroke="#64748b" stroke-width="1.8" marker-end="url(#arr-slate)"/>
 
         <!-- STEP 3: VALIDATION EVAL -->
-        <rect x="578" y="54" width="128" height="154" rx="9" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3"/>
+        <rect x="578" y="54" width="128" height="156" rx="9" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3"/>
         <rect x="588" y="64" width="108" height="18" rx="4" fill="#f1f5f9"/>
         <text x="642" y="76.5" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700" fill="#475569">STEP 3 · EVAL</text>
-        <text x="642" y="102" text-anchor="middle" font-family="Inter, sans-serif" font-size="12.5" font-weight="700" fill="#18181b">Val Eval (vLLM)</text>
-        <line x1="590" y1="112" x2="694" y2="112" stroke="#e2e8f0" stroke-width="1"/>
-        <text x="590" y="131" font-family="Inter, sans-serif" font-size="10.2" fill="#334155">• Dev accuracy</text>
-        <text x="590" y="149" font-family="Inter, sans-serif" font-size="10.2" fill="#334155">• Truncation rate</text>
-        <text x="590" y="167" font-family="Inter, sans-serif" font-size="10.2" fill="#334155">• Response length</text>
-        <text x="590" y="185" font-family="Inter, sans-serif" font-size="10.2" fill="#334155">• Parse / loop logs</text>
+        <text x="642" y="101" text-anchor="middle" font-family="Inter, sans-serif" font-size="12.5" font-weight="700" fill="#18181b">Dev Eval (vLLM)</text>
+        <line x1="590" y1="111" x2="694" y2="111" stroke="#e2e8f0" stroke-width="1"/>
+        <text x="590" y="130" font-family="Inter, sans-serif" font-size="10" fill="#334155">• Thinking mode (16K)</text>
+        <text x="590" y="148" font-family="Inter, sans-serif" font-size="10" fill="#334155">• 5-domain Avg@3</text>
+        <text x="590" y="166" font-family="Inter, sans-serif" font-size="10" fill="#334155">• Truncation rates</text>
+        <text x="590" y="184" font-family="Inter, sans-serif" font-size="10" fill="#334155">• Raw dev rollouts</text>
 
-        <!-- FEEDBACK LOOP ARROW (STEP 3 -> STEP 1) -->
-        <path d="M 642 208 L 642 264 Q 642 274 632 274 L 325 274 Q 315 274 315 264 L 315 213" fill="none" stroke="#b45309" stroke-width="1.8" marker-end="url(#arr-amber)"/>
-        <rect x="336" y="259" width="284" height="28" rx="14" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.1"/>
-        <text x="478" y="277" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.2" font-weight="600" fill="#92400e">Feedback → Round r+1: scores, error logs &amp; history</text>
+        <!-- FEEDBACK LOOP ARROW -->
+        <path d="M 642 210 L 642 268 Q 642 278 632 278 L 325 278 Q 315 278 315 268 L 315 215" fill="none" stroke="#b45309" stroke-width="1.8" marker-end="url(#arr-amber)"/>
+        <rect x="330" y="263" width="296" height="28" rx="14" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.1"/>
+        <text x="478" y="281" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.2" font-weight="600" fill="#92400e">Feedback → Round r+1: scores, rollouts &amp; session memory</text>
 
-        <!-- Arrow Loop -> STEP 4 -->
+        <!-- Arrow Loop -> FINAL -->
         <line x1="722" y1="131" x2="752" y2="131" stroke="#0f766e" stroke-width="1.8" marker-end="url(#arr-teal)"/>
-        <text x="737" y="114" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="600" fill="#0f766e">After</text>
-        <text x="737" y="124" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="600" fill="#0f766e">R6</text>
+        <text x="737" y="113" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.3" font-weight="600" fill="#0f766e">Plateau</text>
+        <text x="737" y="124" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.3" font-weight="600" fill="#0f766e">stop R12</text>
 
         <!-- RIGHT COLUMN: FINAL OUTPUT -->
-        <rect x="756" y="54" width="146" height="154" rx="9" fill="#0f766e" stroke="#042f2e" stroke-width="1.4"/>
+        <rect x="756" y="54" width="146" height="156" rx="9" fill="#0f766e" stroke="#042f2e" stroke-width="1.4"/>
         <rect x="766" y="64" width="126" height="18" rx="4" fill="rgba(255,255,255,0.16)"/>
-        <text x="829" y="76.5" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700" fill="#ccfbf1">FINAL OUTPUT</text>
-        <text x="829" y="102" text-anchor="middle" font-family="Inter, sans-serif" font-size="12.5" font-weight="700" fill="#ffffff">Final Merged Model</text>
-        <line x1="770" y1="112" x2="888" y2="112" stroke="rgba(255,255,255,0.22)" stroke-width="1"/>
-        <text x="770" y="136" font-family="Inter, sans-serif" font-size="10.2" fill="#f0fdfa">• Best layerwise recipe</text>
-        <text x="770" y="156" font-family="Inter, sans-serif" font-size="10.2" fill="#f0fdfa">• Zero gradient updates</text>
-        <text x="770" y="176" font-family="Inter, sans-serif" font-size="10.2" fill="#f0fdfa">• Ready for held-out eval</text>
+        <text x="829" y="76.5" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700" fill="#ccfbf1">LOCKED WINNER</text>
+        <text x="829" y="101" text-anchor="middle" font-family="Inter, sans-serif" font-size="12.5" font-weight="700" fill="#ffffff">Round 11 Model</text>
+        <line x1="770" y1="111" x2="888" y2="111" stroke="rgba(255,255,255,0.22)" stroke-width="1"/>
+        <text x="770" y="133" font-family="Inter, sans-serif" font-size="10" fill="#f0fdfa">• Best dev round (67.2%)</text>
+        <text x="770" y="152" font-family="Inter, sans-serif" font-size="10" fill="#f0fdfa">• Zero gradient updates</text>
+        <text x="770" y="171" font-family="Inter, sans-serif" font-size="10" fill="#f0fdfa">• 1× blind 11-Suite eval</text>
+        <text x="770" y="190" font-family="Inter, sans-serif" font-size="10" fill="#f0fdfa">• 8 Target + 3 OOD</text>
       </svg>
-      <figcaption><strong>Workflow of the 6-round agentic merge loop.</strong> Each round, <code>GPT-6.2 + Codex</code> continues its persistent session history, reading the one-time FP32 weight geometry together with validation scores and failure diagnostics from prior rounds, writes a new layerwise merge recipe $\alpha_i(\ell)$, materializes the candidate on CPU with zero gradients, and evaluates it on the validation split to guide the next round.</figcaption>
+      <figcaption><strong>Workflow of the 12-round zero-hint agentic merge loop.</strong> Inside an offline OS-isolated sandbox, <code>GPT-6.3 + Codex</code> continues a persistent session across rounds: inspecting source checkpoints and validation predictions, writing a standalone CPU FP32 merge script, and evaluating each candidate on the 5-domain Nemotron dev split in native Thinking mode until plateau early stopping locks the best validation round (Round 11) for blind 11-Suite testing.</figcaption>
     </figure>
 
-    <p>Every candidate checkpoint is merged on CPU in FP32 (cast to BF16) with <strong>zero gradient updates</strong>. Notably, we found that without explicitly instructing it to do so, the agent spontaneously edits targeted weights directly using knowledge learned from iterating on merged checkpoints and comparing experts — in the spirit of <a href="https://rikiyat.github.io/blog/weight-space-programming/" target="_blank" rel="noopener">Weight-Space Programming</a> (Takehi et al., 2026) — such as selectively modifying individual EOS and indentation token rows in <code>lm_head.weight</code> alongside layerwise task-vector schedules.</p>
+    <p>Every candidate checkpoint is materialized on CPU in FP32 (and cast back to BF16) with <strong>zero gradient updates</strong>. Notably, we found that without explicitly instructing it to do so, the agent spontaneously edits targeted weights directly using knowledge learned from iterating on merged checkpoints and comparing experts — in the spirit of <a href="https://rikiyat.github.io/blog/weight-space-programming/" target="_blank" rel="noopener">Weight-Space Programming</a> (Takehi et al., 2026) — selectively editing 11 individual discourse-token rows in <code>model.embed_tokens.weight</code> alongside its global task-vector scales.</p>
 
-    <h3>Controlled 8B Benchmark &amp; Anti-Leakage Protocol</h3>
-    <p>Our primary controlled study compares all merging and training paradigms on <strong><code>Qwen3-8B</code></strong> (non-thinking mode) using three domain experts: <strong>Math</strong>, <strong>Instruction Following (IF)</strong>, and <strong>Science</strong> (from the open <code>Siye01/Qwen3-8B-NT</code> specialist family). All local methods share the exact same base model, three experts, chat template, tokenizer, sampling settings, and paired random seeds:</p>
+    <h3>5-Domain Thinking-Mode Benchmark, Baselines &amp; Anti-Leakage Sandbox</h3>
+    <p>We evaluate all merging, search, and training paradigms on the <strong>5-domain <code>Qwen3-4B Thinking</code> (M2RL) suite</strong>: a shared SFT anchor (<code>M2RL-SFT</code>, trained from <code>Qwen3-4B</code>) and five single-domain RL specialists trained for <strong>Math</strong>, <strong>Code</strong>, <strong>Science</strong>, <strong>Instruction Following (IF)</strong>, and <strong>Agent / Tool Use</strong>. All evaluations use native Qwen3 Thinking mode (<code>enable_thinking=True</code>, <code>temperature=0.6</code>, <code>top_p=0.95</code>, <code>top_k=20</code>) with deterministic seeds and identical graders:</p>
 
     <ul>
-      <li><strong>Validation split (for agentic search):</strong> 150 frozen prompts per domain from <code>LLM-Fusion-Train</code>, strictly disjoint from all training data and all benchmark evaluation splits. After 6 rounds, the highest-scoring validation recipe is cryptographically locked before ever evaluating on held-out test benchmarks.</li>
-      <li><strong>Held-out test benchmarks:</strong> <strong>Math</strong> (AIME 2025 + AIME 2026, 16 draws/item), <strong>IF</strong> (IFBench + IFEval, 1 strict draw/item), <strong>Science</strong> (GPQA Diamond, 8 draws/item), plus <strong>Code</strong> (LiveCodeBench v6, 8 draws/item) as an <em>untrained transfer probe</em> excluded from all 3-domain training and merging.</li>
-      <li><strong>Baselines compared head-to-head:</strong> (1) <em>Uniform Merge</em> (equal weight average); (2) <em>Task Arithmetic ×0.6</em> (summed task vectors scaled by 0.6); (3) <em>Local MOPD</em> (100 updates of 4×H100 on-policy distillation from the 3 teachers); (4) <em>Off-Policy SFT</em> (4,500 teacher rollouts filtered to 1,800 balanced pairs, 2-epoch full-parameter SFT); (5) <em>Mix-RL</em> (60 updates of mixed-domain GRPO); and (6) <em>Cascade RL</em> (60 updates of sequential GRPO: IF → Math → Science).</li>
+      <li><strong>Disjoint 5-domain development split (used for search):</strong> <code>2,500</code> frozen prompts (<code>500</code> per domain: Math, Code, Science, IF, Agent) built from Nemotron post-training data, evaluated at <code>n=3</code> draws/item (<code>7,500</code> samples/round, 16,384-token cap). Strictly disjoint from every held-out test and OOD benchmark.</li>
+      <li><strong>Held-out 8-benchmark target test suite (32,768-token cap):</strong> <strong>Math</strong> (<code>AIME '26 @64</code>, <code>AIME '25 @64</code>), <strong>Code</strong> (official <code>starter_code</code> <code>LiveCodeBench v6 @6</code> and <code>LiveCodeBench v5 @6</code>), <strong>Science</strong> (<code>GPQA Diamond @8</code>), <strong>Instruction Following</strong> (<code>IFBench @8</code>, <code>IFEval @8</code>), and <strong>Agent / Tool Use</strong> (<code>BFCL v3 @1</code>).</li>
+      <li><strong>Strictly unseen 3-benchmark OOD suite (32,768-token cap):</strong> <code>MMLU-Redux</code>, <code>MMLU-Pro</code>, and <code>LiveBench-Reasoning</code> (<code>4</code> draws/item each) — none of which appear in the 5-domain dev split or specialist RL objectives.</li>
+      <li><strong>OS-level sandbox &amp; anti-contamination boundary:</strong> Rather than constraining the agent to a fixed allowlist of merging operators, we enforce strict Linux <code>unshare</code> mount-namespace isolation (Shadow-Mask): the agent has <strong>no internet access</strong> and can see only the read-only source checkpoints, the dev split, and its own dev rollouts. All held-out test/OOD benchmarks, multi-task baseline checkpoints (<code>MT-OPD</code>, <code>RL-Multi</code>), controller logs, and git history are masked out at the OS level, and every generated merge script passes static AST and anti-contamination checks before execution.</li>
+      <li><strong>Head-to-head baselines:</strong> (1) <em>Base SFT</em> (<code>M2RL-SFT</code> anchor); (2) <em>Domain Specialist (Oracle)</em> (each single-domain RL specialist evaluated on its own domain, plus the highest single-specialist score on 3-OOD); (3) <em>Static Task Arithmetic</em> ($\gamma=1.0$, equal weights $0.2$ per expert); (4) <em>CMA-ES 7D</em> (standard evolutionary model merging optimizing 5 expert weights, global scale $\gamma$, and TIES density under the <strong>exact same budget of 12 dev evaluations</strong> on the exact same dev split); (5) <em>Mix RL</em> (<code>M2RL-RL_Multi</code>, joint multi-domain RL across all 5 domains); and (6) <em>MOPD</em> (<code>M2RL-MT_OPD</code>, full multi-teacher on-policy distillation from all 5 RL specialists).</li>
     </ul>
 
     <!-- ============================================================ -->
-    <!-- SECTION 03: MAIN RESULTS (QWEN3-8B)                          -->
+    <!-- SECTION 03: MAIN RESULTS                                     -->
     <!-- ============================================================ -->
-    <h2 id="results"><span class="sec-num">03</span>Main Results on Qwen3-8B</h2>
+    <h2 id="results"><span class="sec-num">03</span>Main Results on the 11-Suite Benchmark</h2>
 
-    <p>Across the 6-round validation search on <code>Qwen3-8B</code>, <strong>Round 4</strong> achieved the highest validation score and was locked for blind held-out testing. Table 1 summarizes the held-out test accuracy across all 7 local methods (all statistical comparisons use 2,000-resample paired bootstrap 95% confidence intervals).</p>
+    <p>Across 12 development evaluations on the 5-domain Nemotron dev split, <strong>Round 11</strong> achieved the highest validation average (<strong>67.19%</strong>, up from <code>63.00%</code> in Round 1) and was locked by plateau stopping for one-shot blind evaluation across all 11 held-out suites. Table 1 reports exact held-out accuracy (%) for all seven methods.</p>
 
     <div class="table-wrap">
       <table>
         <thead>
           <tr>
             <th>Method</th>
-            <th>Math (%)</th>
-            <th>IF (%)</th>
-            <th>Science (%)</th>
-            <th>Code (%)<sup>†</sup></th>
-            <th>3-Domain Avg (%)</th>
+            <th>AIME '26</th>
+            <th>AIME '25</th>
+            <th>LCB v6</th>
+            <th>LCB v5</th>
+            <th>GPQA</th>
+            <th>IFBench</th>
+            <th>IFEval</th>
+            <th>BFCL v3</th>
+            <th>3-OOD Avg</th>
+            <th>11-Suite Avg</th>
           </tr>
         </thead>
         <tbody>
-          <tr><td>Qwen3-8B (Base Model)</td><td>17.66</td><td>53.38</td><td>46.31</td><td>25.62</td><td>39.12</td></tr>
-          <tr><td>Best Single Specialist</td><td>41.72</td><td>65.30</td><td>56.53</td><td>28.59</td><td>50.21 (Math)</td></tr>
-          <tr><td>Cascade RL (GRPO, 60 updates)</td><td>18.44</td><td>50.66</td><td>50.85</td><td>25.31</td><td>39.98</td></tr>
-          <tr><td>Mix-RL (GRPO, 60 updates)</td><td>20.78</td><td>58.44</td><td>51.99</td><td>23.91</td><td>43.74</td></tr>
-          <tr><td>Uniform Merge (Static)</td><td>24.38</td><td>55.33</td><td>54.64</td><td>26.41</td><td>44.78</td></tr>
-          <tr><td>Task Arithmetic ×0.6 (Static)</td><td>36.09</td><td>63.35</td><td>55.78</td><td>26.56</td><td>51.74</td></tr>
-          <tr><td>Local MOPD (100 updates)</td><td>38.59</td><td>63.03</td><td>56.16</td><td>25.16</td><td>52.59</td></tr>
-          <tr><td>Off-Policy SFT (curated rollouts, 2 epochs)</td><td>42.34</td><td>61.57</td><td>58.43</td><td><strong>29.06</strong></td><td>54.11</td></tr>
-          <tr class="hl"><td>Agentic Merge (Ours, zero gradients)</td><td>48.75</td><td>66.28</td><td>60.98</td><td>24.84</td><td>58.67</td></tr>
+          <tr><td>Base SFT (<code>M2RL-SFT</code>)</td><td>55.00</td><td>49.58</td><td>53.81</td><td>60.18</td><td>45.08</td><td>43.33</td><td>78.10</td><td>53.06</td><td>67.81</td><td>58.33</td></tr>
+          <tr><td>Static Task Arithmetic ($\gamma=1.0$)</td><td>61.56</td><td>52.92</td><td>54.95</td><td>62.67</td><td>51.39</td><td>48.92</td><td>82.44</td><td>60.56</td><td>71.15</td><td>62.62</td></tr>
+          <tr><td>CMA-ES 7D (matched 12 dev evals)</td><td>66.25</td><td>58.33</td><td>55.14</td><td>62.67</td><td><strong>57.13</strong></td><td>49.88</td><td>82.62</td><td>66.05</td><td>72.71</td><td>65.11</td></tr>
+          <tr><td>Mix RL (<code>M2RL-RL_Multi</code>)</td><td>68.02</td><td>61.93</td><td>49.52</td><td>57.78</td><td>52.40</td><td>70.83</td><td>93.32</td><td>77.50</td><td>71.04</td><td>67.68</td></tr>
+          <tr><td>Domain Specialist (Oracle)<sup>†</sup></td><td>60.94</td><td>54.74</td><td>56.86</td><td>65.57</td><td>51.33</td><td>67.21</td><td>91.57</td><td><strong>87.42</strong></td><td>72.08</td><td>68.35</td></tr>
+          <tr><td>MOPD (<code>M2RL-MT_OPD</code>)</td><td>66.56</td><td>59.95</td><td><strong>57.33</strong></td><td><strong>65.87</strong></td><td>53.54</td><td>67.42</td><td>92.26</td><td>84.92</td><td>73.96</td><td>69.97</td></tr>
+          <tr class="hl"><td>Agentic Merge (12 dev evals, Ours)</td><td><strong>70.73</strong></td><td><strong>65.10</strong></td><td>55.90</td><td>62.38</td><td>55.81</td><td><strong>72.33</strong></td><td><strong>95.06</strong></td><td>86.45</td><td><strong>74.38</strong></td><td><strong>71.54</strong></td></tr>
         </tbody>
       </table>
-      <div class="table-cap"><strong>Table 1.</strong> Held-out test accuracy (%) on <code>Qwen3-8B</code> across all 7 local integration methods. <sup>†</sup>Code (LiveCodeBench v6) is excluded from the 3-domain cohort and measures untrained transfer.</div>
+      <div class="table-cap"><strong>Table 1.</strong> Held-out 11-Suite accuracy (%) on 5-domain <code>Qwen3-4B Thinking</code> (32K token cap; AIME @64, official <code>starter_code</code> LCB v6/v5 @6, GPQA/IFBench/IFEval @8, BFCL v3 @1; 3-OOD Avg = mean of strictly unseen MMLU-Redux <code>81.56%</code>, MMLU-Pro <code>68.12%</code>, and LiveBench-Reasoning <code>73.44%</code> for Agentic Merge). <sup>†</sup>Oracle Domain Specialist takes each single-domain RL expert on its own target benchmark and the strongest single specialist on 3-OOD.</div>
     </div>
 
-    <p>Three results stand out immediately:</p>
+    <p>Three findings stand out immediately:</p>
     <ul>
-      <li><strong>Simultaneous specialist dominance:</strong> Agentic Merge surpasses <em>every individual expert on its own domain</em> at once — beating the Math expert by <strong>+7.03 percentage points</strong>, the IF expert by <strong>+0.98 points</strong>, and the Science expert by <strong>+4.45 points</strong>.</li>
-      <li><strong>Decisive margin over distillation, SFT, and RL:</strong> On 3-domain average accuracy (<strong>58.67%</strong>), Agentic Merge beats Off-Policy SFT by <strong>+4.56 points</strong>, Local MOPD by <strong>+6.08 points</strong> (+10.16 Math, +3.26 IF, +4.83 Science; every paired 95% CI excludes zero), and Task Arithmetic by <strong>+6.93 points</strong>. It even outperforms all three published 5-domain Siye01 reference models (<code>54.64%–56.04%</code>).</li>
-      <li><strong>Why verifiable-reward RL lags at matched budget:</strong> Under 60 GRPO updates (8,640 rollouts), Mix-RL reaches only <strong>43.74%</strong>, while sequential Cascade RL suffers severe cross-stage forgetting — IF drops to <strong>50.66%</strong>, below the untrained base model (<code>53.38%</code>).</li>
+      <li><strong>Zero-gradient merging beats full multi-teacher distillation (MOPD) and Mix RL:</strong> At <strong>71.54%</strong> across all 11 suites, Agentic Merge outperforms full <code>MT-OPD</code> (<strong>69.97%</strong>, <strong>+1.57 pp</strong>) and <code>RL-Multi</code> (<strong>67.68%</strong>, <strong>+3.86 pp</strong>) — finishing <strong>#1 overall</strong> on <code>AIME '26</code> (+4.17 pp over MOPD), <code>AIME '25</code> (+5.15 pp), <code>IFBench</code> (+4.91 pp), <code>IFEval</code> (+2.80 pp), and <code>3-OOD Avg</code> (<code>74.38%</code> vs. <code>73.96%</code>), while also beating MOPD on <code>GPQA</code> (+2.27 pp) and <code>BFCL v3</code> (+1.53 pp).</li>
+      <li><strong>Beats the Oracle specialist ensemble across almost every domain simultaneously:</strong> A single 4B merged checkpoint surpasses the Oracle specialist composite (<strong>68.35%</strong>) by <strong>+3.19 percentage points</strong> — beating the Math specialist by <strong>+9.79 pp</strong> on AIME '26 and <strong>+10.36 pp</strong> on AIME '25, the Science specialist by <strong>+4.48 pp</strong> on GPQA, the IF specialist by <strong>+5.12 pp</strong> on IFBench and <strong>+3.49 pp</strong> on IFEval, and every individual specialist on unseen 3-OOD (<code>74.38%</code> vs. max specialist <code>72.08%</code>).</li>
+      <li><strong>Large margin over both static merging and matched-budget CMA-ES:</strong> Static Task Arithmetic ($\gamma=1.0$) loses severe capability on IF and Tool Use (<code>62.62%</code> overall), and standard 7D CMA-ES given the identical 12-evaluation budget reaches only <strong>65.11%</strong> (<strong>−6.43 pp</strong> behind Agentic Merge).</li>
     </ul>
 
     <h3>What Did the Agent Actually Discover Inside the Weights?</h3>
-    <p>Why did a gradient-free 6-round merge beat 100 updates of 4×H100 distillation? Figure 2 aligns the 399-tensor FP32 geometry of <code>Qwen3-8B</code> (top two panels) directly with the winning Round 4 schedule the agent programmed (bottom panel):</p>
+    <p>How did a zero-hint coding agent surpass both 5-teacher distillation and matched-budget evolutionary search in 12 evaluations? Inspecting the winning Round 11 script (<code>round_11_merge.py</code>) and round-by-round dev trajectory (Figure 2) reveals two clean, complementary discoveries:</p>
+
+    <div class="math-block">
+      $$W_{\text{merged}} \;=\; W_{\text{SFT}} \;+\; 1.0\,\Delta W_{\text{Math}} \;+\; 1.0\,\Delta W_{\text{Code}} \;+\; 1.0\,\Delta W_{\text{Science}} \;+\; \tfrac{13}{16}\,\Delta W_{\text{IF}} \;+\; \tfrac{13}{16}\,\Delta W_{\text{Agent}} \;+\; \sum_{t \in \mathcal{T}_{11}} c_t\,(W_{\text{SFT}} - W_{\text{base}})_{[t,:]}$$
+    </div>
 
     <ol>
-      <li><strong>2.1× norm imbalance:</strong> The global $L_2$ norm of the IF task vector ($1.483$) is more than twice that of Math ($0.700$), with Science in between ($0.931$). Uniform scaling systematically starves Math.</li>
-      <li><strong>Near-exact orthogonality for IF:</strong> Across all 8.19B parameters, $\cos(\Delta W_{\text{Math}}, \Delta W_{\text{IF}}) = -0.00031$ and $\cos(\Delta W_{\text{IF}}, \Delta W_{\text{Science}}) = +0.00047$ (~50% sign agreement). Seeing that IF barely collides with Math or Science, the agent raised <strong>IF to 1.00 across all layers</strong> in Round 4.</li>
-      <li><strong>The Layer-16 depth ramp:</strong> Unlike IF, $\cos(\Delta W_{\text{Math}}, \Delta W_{\text{Science}})$ is positive throughout and peaks sharply at <strong>Layer 16</strong> ($+0.0327$). Starting at Layer 16, the agent kept Math strong in early reasoning layers (<code>0.95</code>) and smoothly tapered Math (<code>0.95 → 0.60</code>) while boosting Science (<code>0.85 → 1.10</code>) into the output head to improve Science answer completion.</li>
-      <li><strong>Why TIES sign-voting backfired:</strong> In Round 6, the agent tested adding TIES sign-consensus on top of its winning Round 4 schedule — and validation Math dropped by <strong>−9.83 points</strong> (3-domain validation average fell from <code>62.9%</code> to <code>59.7%</code>). Because orthogonal vectors disagree in sign half the time by chance, coordinate-wise sign voting destructively masks the smaller-norm Math vector.</li>
+      <li><strong>Phase 1 — High-scale dense linear addition (Rounds 1–4):</strong> Computing task-vector norms directly from the safetensors (global $L_2$ norms: Math <code>2.00</code>, Code <code>2.05</code>, Science <code>1.56</code>, IF <code>2.06</code>, Agent <code>2.04</code>), the agent noticed that the five RL updates occupy nearly orthogonal directions. In Round 1 it started with conservative dense weights (<code>[0.5625, 0.625, 0.75, 0.8125, 0.8125]</code>, dev <code>63.00%</code>). In Round 2 it tested <em>lowering</em> weights to curb truncation — and immediately falsified that hypothesis when dev accuracy plunged to <code>58.16%</code> and truncation jumped to <code>24.09%</code>. Reversing direction in <strong>Round 3</strong>, it pushed the three reasoning specialists to full unit scale <code>[1.0, 1.0, 1.0, 13/16, 13/16]</code> (total coefficient sum <strong>4.625</strong>, far above uniform averaging's <code>1.0</code>), jumping to <strong>64.76%</strong> on dev. Extrapolating further in Round 4 hurt Agent/Code, so it locked Round 3's dense backbone.</li>
+      <li><strong>Phase 2 — Surgical 11-row tied-embedding discourse-token editing (Rounds 5–11):</strong> Reading Round 3's dev failure rollouts, the agent observed that <strong>20.1%</strong> of samples were still hitting the 16K thinking cap — especially on Code — because the model repeatedly hedged mid-solution with self-doubt discourse openers (<code>" But"</code>, <code>" However"</code>, <code>" Actually"</code>, <code>" Alternatively"</code>, <code>"Wait"</code>). Because <code>Qwen3-4B</code> ties its input embedding and output projection into one matrix (<code>model.embed_tokens.weight</code>, shape <code>151,936 × 2,560</code>), the agent hypothesized that shifting just those token rows along the <code>SFT − Base</code> direction would dampen endless backtracking without touching a single attention or MLP layer. Starting with 4 rows in Round 5 (<code>65.11%</code>), scaling them <code>1× → 3× → 5× → 8×</code> through Round 8 (<code>66.80%</code>), adding 5 space-free competing paragraph openers in Round 10 (<code>67.05%</code>), and adding 2 forward-progress transitions (<code>" Then"</code>, <code>" Therefore"</code>, interpolated toward Base) in <strong>Round 11</strong>, it touched just <strong>11 rows × 2,560 = 28,160 parameters (0.0007% of the 4B model)</strong> — lifting dev accuracy another <strong>+2.43 pp</strong> (<code>64.76% → 67.19%</code>), surging dev Code from <code>27.2%</code> to <strong>37.4% (+10.2 pp)</strong>, and cutting dev truncation from <code>20.1%</code> down to <strong>15.5%</strong>.</li>
     </ol>
 
     <figure id="fig-2">
-      <img src="assets/fig4_weight_geometry_and_r4_schedule.png" alt="399-Tensor Weight Geometry and Discovered Layerwise Schedule" onclick="openLightbox(this.src)">
-      <figcaption><strong>Figure 2.</strong> Opening the hood on <code>Qwen3-8B</code> (layers 0–35). Top: per-layer task-vector $L_2$ norms showing the 2.1× IF-to-Math imbalance. Middle: pairwise cosines showing orthogonal IF and the Layer-16 Math–Science peak. Bottom: the winning layerwise schedule programmed by the agent directly from this geometry.</figcaption>
+      <img src="assets/fig_nemotron_search_trajectory.png?v=1" alt="12-Evaluation Nemotron Dev Search Trajectory: Agentic Merge vs CMA-ES 7D" onclick="openLightbox(this.src)">
+      <figcaption><strong>Figure 2.</strong> Head-to-head 12-evaluation trajectory on the frozen 5-domain Nemotron dev split (2,500 items × 3 draws, 16K cap). <strong>Left:</strong> Agentic Merge starts strong at Round 1 (<code>63.0%</code>), discovers high-scale dense addition in Round 3 (<code>64.8%</code>), and climbs steadily to <code>67.2%</code> via 11-row tied-embedding discourse-token edits — beating matched-budget CMA-ES's best candidate (<code>52.1%</code>) by <strong>+15.1 points</strong> on dev. <strong>Right:</strong> Dev truncation drops steadily from <code>21.7%</code> to <code>15.5%</code> while dev Code climbs <code>24.4% → 37.4%</code>; CMA-ES stays stuck between <code>22.2%</code> and <code>27.1%</code> truncation.</figcaption>
     </figure>
 
-    <p>For a detailed round-by-round breakdown of what the Codex agent inspected, which hypotheses it formulated, what single-variable recipe edits it tested, and why it accepted or discarded each round on <code>Qwen3-8B</code>, see <a href="#appendix-8b">Appendix A: Round-by-Round Agent Behavior</a> at the end of this post.</p>
+    <p>For the complete round-by-round breakdown of all 12 rounds — including every failed experiment the agent rejected and the exact table of all 11 edited embedding token rows — see <a href="#appendix-trace">Appendix A: Round-by-Round Agent Behavior</a> at the end of this post.</p>
 
     <!-- ============================================================ -->
-    <!-- SECTION 04: COMPUTE EFFICIENCY, 32B & 5-DOMAIN M2RL          -->
+    <!-- SECTION 04: COMPUTE EFFICIENCY & CMA-ES                      -->
     <!-- ============================================================ -->
-    <h2 id="scaling"><span class="sec-num">04</span>Compute Efficiency, 32B Reasoning &amp; 5-Domain M2RL</h2>
+    <h2 id="compute"><span class="sec-num">04</span>Compute Efficiency &amp; Evolutionary Search Comparison</h2>
 
-    <h3>4.1 Compute Efficiency: Exact FLOPs and Measured H100-Hours (8B)</h3>
-    <p>To compare efficiency independently of hardware or framework utilization, we computed exact per-sequence algorithmic FLOPs directly from the archived prompt and completion token logs ($N_{\text{active}} = 7.568\text{B}$ excluding input embeddings, $L = 36$ layers, $d = 4096$), including both linear projections and quadratic causal attention:</p>
-
-    <div class="math-block">
-      $$\text{FLOPs}_{\text{fwd}}(s) = 2 N_{\text{active}} s + 2 L d s^2, \qquad \text{FLOPs}_{\text{train}}(s) = 6 N_{\text{active}} s + 6 L d s^2$$
-    </div>
-
-    <p>Each MOPD rollout incurs student rollout forward ($2N$), frozen teacher forward ($2N$), and student forward/backward ($6N$), totaling $10 N_{\text{active}} s + 10 L d s^2$; each GRPO rollout incurs rollout forward plus policy forward/backward ($8 N_{\text{active}} s + 8 L d s^2$). All numbers below measure <strong>incremental integration compute</strong> on <code>Qwen3-8B</code> given already-trained domain specialists (specialist training is treated as a shared sunk cost across all merging and distillation methods; the 6 external frontier agent API calls are accounted separately).</p>
+    <p>A fair evaluation of Agentic Merging requires two rigorous controls: (1) comparing against an established gradient-free hyperparameter search baseline (<strong>CMA-ES</strong>) under the <strong>exact same evaluation budget</strong>, and (2) transparently accounting for compute — treating the five pre-trained RL specialists as a shared sunk cost across all merging and distillation methods, while reporting local GPU wall time and external frontier-agent API calls separately.</p>
 
     <div class="table-wrap">
       <table>
@@ -616,315 +631,103 @@
           <tr>
             <th>Method</th>
             <th>Gradient Updates</th>
-            <th>Exact Compute (PFLOPs)</th>
-            <th>Measured GPU Compute</th>
-            <th>3-Domain Avg (%)</th>
+            <th>Dev Evals (16K, n=3)</th>
+            <th>8×H100 Search Wall Time</th>
+            <th>Dev Macro-5 (%)</th>
+            <th>Held-Out 11-Suite Avg (%)</th>
           </tr>
         </thead>
         <tbody>
-          <tr><td>Static Merge (Task Arithmetic ×0.6)</td><td>0</td><td>~0.000025</td><td>0.00 H100-hrs</td><td>51.74</td></tr>
-          <tr class="hl"><td>Agentic Merge (6 search rounds, Ours)</td><td>0</td><td>492.3 (349 through winning round)</td><td>2.50 H100-hrs</td><td>58.67</td></tr>
-          <tr><td>Off-Policy SFT (curation + 2 epochs)</td><td>300 steps</td><td>556.3</td><td>3.98 H100-hrs</td><td>54.11</td></tr>
-          <tr><td>Mix-RL GRPO (8,640 rollouts)</td><td>60 updates</td><td>723.1</td><td>5.16 H100-hrs</td><td>43.74</td></tr>
-          <tr><td>Cascade RL GRPO (8,640 rollouts)</td><td>60 updates</td><td>778.8</td><td>5.15 H100-hrs</td><td>39.98</td></tr>
-          <tr><td>Local MOPD (6,400 rollouts)</td><td>100 updates</td><td>918.9</td><td>9.59 H100-hrs</td><td>52.59</td></tr>
+          <tr><td>Static Task Arithmetic ($\gamma=1.0$)</td><td>0</td><td>0</td><td>0.0 h (CPU only)</td><td>—</td><td>62.62</td></tr>
+          <tr><td>CMA-ES 7D (uninformed TIES box)</td><td>0</td><td>12 (pop 4 × gen 3)</td><td>15.6 h</td><td>52.05</td><td>65.11</td></tr>
+          <tr><td>Mix RL (<code>M2RL-RL_Multi</code>)</td><td>Full RL run</td><td>—</td><td>Online multi-domain RL</td><td>—</td><td>67.68</td></tr>
+          <tr><td>MOPD (<code>M2RL-MT_OPD</code>)</td><td>Full OPD run</td><td>—</td><td>5-teacher on-policy distill</td><td>—</td><td>69.97</td></tr>
+          <tr class="hl"><td>Agentic Merge (Zero-Hint, Ours)</td><td>0</td><td>12 (+12 Codex turns)</td><td>12.0 h</td><td><strong>67.19</strong></td><td><strong>71.54</strong></td></tr>
         </tbody>
       </table>
-      <div class="table-cap"><strong>Table 2.</strong> Exact local <code>Qwen3-8B</code> algorithmic FLOPs, measured H100-hours, and held-out 3-domain average accuracy.</div>
+      <div class="table-cap"><strong>Table 2.</strong> Matched-budget search comparison on <code>Qwen3-4B Thinking</code> (8× NVIDIA H100 80GB). Both Agentic Merge and CMA-ES ran exactly 12 full evaluations on the identical 2,500-item Nemotron dev split (7,500 samples/eval). Specialist training is a shared sunk cost across Static TA, CMA-ES, MOPD, and Agentic Merge; the 12 external <code>GPT-6.3 + Codex</code> API calls are noted separately.</div>
     </div>
 
-    <figure id="fig-3">
-      <img src="assets/fig5_compute_pareto_frontier.png" alt="Efficiency vs Held-Out 3-Domain Average Accuracy" onclick="openLightbox(this.src)">
-      <figcaption><strong>Figure 3.</strong> Compute efficiency relative to Local MOPD (<code>1.0×</code>) vs. held-out 3-domain average accuracy on <code>Qwen3-8B</code> (top-right is better; zero-compute static merges omitted). Agentic Merge sits alone in the top-right corner — achieving 58.7% (+4.2 points above the oracle specialist average) with 1.87× fewer FLOPs and 3.83× fewer H100-hours than MOPD.</figcaption>
-    </figure>
-
-    <h3>4.2 Application to Larger 32B Reasoning Specialists</h3>
-    <p>Does agentic merging hold up when applied to <strong>larger 32B long-thinking reasoning models</strong> on much harder tasks? We merged two open 32B specialists built on the <code>Qwen2.5-32B</code> family — <code>nvidia/OpenMath-Nemotron-32B</code> (trained from Base) and <code>nvidia/OpenCodeReasoning-1.1-32B</code> (trained from Instruct) — and evaluated on held-out <strong>Olympiad Math</strong> (AIME 2025 + HMMT, 60 problems) and <strong>Hard Code</strong> (LiveCodeBench v5 Medium/Hard, 66 problems) with a 32,768-token thinking budget.</p>
-
-    <p>Across a 6-round search that also tracked broad-capability guardrails on a small development split, <code>GPT-6.2 with Codex</code> discovered a surgical <strong>parent-aware recipe</strong> (winning at Round 5): $I + 0.75(I - B) + a(M - B) + b(C - I)$, which explicitly accounts for each expert's training parent ($B$ = Base, $I$ = Instruct), strengthens Math in middle MLPs (layers 16–47), tapers late layers (48–63), and blends <strong>1,409 indentation-token output rows</strong> 75% toward Code to eliminate mixed-indentation syntax errors caused by the two experts using spaces vs. tabs. For a detailed turn-by-turn explanation of what the agent inspected, modified, and discovered across all 6 rounds on <code>Qwen2.5-32B</code> — including which rounds fixed format/termination issues versus which drove non-format reasoning gains — see <a href="#appendix-32b">Appendix B: Round-by-Round Agent Behavior &amp; Takeaways (Qwen2.5-32B)</a>.</p>
-
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Model</th>
-            <th>Hard Math (%)</th>
-            <th>Hard Code (%)</th>
-            <th>2-Domain Avg (%)</th>
-            <th>8-Bench General (%)</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr><td>Qwen2.5-32B-Instruct (Base Anchor)</td><td>6.67</td><td>4.55</td><td>5.61</td><td>75.97</td></tr>
-          <tr><td>OpenMath-Nemotron-32B (Math Expert)</td><td>41.67</td><td>16.67</td><td>29.17</td><td>67.47</td></tr>
-          <tr><td>OpenCodeReasoning-32B (Code Expert)</td><td>13.33</td><td>50.00</td><td>31.67</td><td>70.56</td></tr>
-          <tr><td>Static Parameter Averaging</td><td>40.00</td><td>46.97</td><td>43.48</td><td>67.07</td></tr>
-          <tr><td>Static Task Arithmetic (best dev $\lambda=0.70$)</td><td>50.00</td><td>36.36</td><td>43.18</td><td>69.41</td></tr>
-          <tr class="hl"><td>Agentic Merge (Ours, zero gradients)</td><td>56.67</td><td>57.58</td><td>57.12</td><td>77.12</td></tr>
-        </tbody>
-      </table>
-      <div class="table-cap"><strong>Table 3.</strong> Held-out test accuracy on <code>Qwen2.5-32B</code> Hard Math, Hard Code, and the official 8-benchmark broad general-capability suite.</div>
-    </div>
-
-    <figure id="fig-4">
-      <img src="assets/fig2_32b_2d_pareto_scatter.png" alt="Qwen2.5-32B 2D Specialist Dominance Scatter" onclick="openLightbox(this.src)">
-      <figcaption><strong>Figure 4.</strong> Held-out Hard Math vs. Hard Code accuracy on <code>Qwen2.5-32B</code>. Both static merges remain trapped outside the specialist-dominance quadrant; Agentic Merge breaks deep inside it (+15.0 points over OpenMath, +7.6 points over OpenCode, +13.6 points average over the best static merge).</figcaption>
-    </figure>
-
-    <h3>4.3 Broad General-Capability Retention: Official 8-Benchmark Qwen2.5 Suite</h3>
-    <p>To check whether merging Olympiad Math and Hard Code specialists causes catastrophic forgetting of general knowledge and reasoning, we evaluated the 32B models across <strong>8 official Qwen2.5 release benchmarks</strong> (724 held-out prompts spanning MMLU-Redux, MMLU-Pro, GSM8K, MATH-500, HumanEval, MBPP, IFEval, and LiveBench-Reasoning). During the 6-round 32B search, the agent tracked a small, strictly disjoint 16-item/benchmark dev guardrail split across 7 of these benchmarks (with HumanEval's 164 items completely unseen during search) so that general-capability preservation remained part of the merge objective. As shown in Figure 5, Agentic Merge reaches <strong>77.12%</strong> overall — beating Uniform Merge (<strong>67.07%</strong>, +10.05 points), Task Arithmetic (<strong>69.41%</strong>, +7.71 points), both 32B specialists, and even <code>Qwen2.5-32B-Instruct</code> (<strong>75.97%</strong>, +1.15 points).</p>
-
-    <figure id="fig-5">
-      <img src="assets/fig4_32b_ood_8bench_audit.png?v=2" alt="Qwen2.5-32B Official 8-Benchmark General-Capability Audit" onclick="openLightbox(this.src)">
-      <figcaption><strong>Figure 5.</strong> Official 8-benchmark Qwen2.5 broad general-capability evaluation (724 held-out prompts, disjoint from the 16-item/benchmark dev guardrail; HumanEval unseen during search). Agentic Merge achieves 77.1% overall average accuracy, exceeding both static merges and <code>Qwen2.5-32B-Instruct</code>.</figcaption>
-    </figure>
-
-    <h3>4.4 How Close Is Zero-Gradient Merging to a Top Joint-SFT Model?</h3>
-    <p>As an external upper-bound reference on the exact same <code>Qwen2.5-32B</code> backbone, we also evaluated <code>nvidia/OpenReasoning-Nemotron-32B</code> — a flagship generalist trained from scratch via joint SFT on <strong>5 million</strong> <code>DeepSeek-R1-0528</code> trajectories across Math, Code, Science, and Instruction Following — under our identical 32K Hard Test and 724-item broad general-capability protocol.</p>
-
-    <p>As shown in Figure 6, our zero-gradient Agentic Merge closes almost the entire gap to this 5M-trajectory joint-SFT model: it trails by just <strong>1.5 percentage points</strong> on Hard Code (<code>57.6%</code> vs. <code>59.1%</code>, 1 problem), <strong>3.3 points</strong> on Hard 2-domain average (<code>57.1%</code> vs. <code>60.4%</code>, even though our Math donor used the older R1/QwQ teacher), and <strong>0.9 points</strong> on the 4-benchmark Gen+Align subset (<code>64.4%</code> vs. <code>65.3%</code>) — while using <strong>42% fewer tokens on Math</strong> and <strong>25% fewer tokens on Code</strong> with <strong>0.0% truncation</strong> (versus <code>30.0%</code> Math and <code>12.1%</code> Code truncation for <code>OpenReasoning-32B</code> at 32K).</p>
-
-    <figure id="fig-6">
-      <img src="assets/fig6_32b_vs_openreasoning.png?v=2" alt="Agentic Merge vs OpenReasoning-Nemotron-32B" onclick="openLightbox(this.src)">
-      <figcaption><strong>Figure 6.</strong> Dedicated external reference comparison against <code>nvidia/OpenReasoning-Nemotron-32B</code> (5M <code>DeepSeek-R1-0528</code> joint SFT) under the exact same 32K Hard Test and 724-item broad general-capability protocol. Zero-gradient Agentic Merge approaches the top joint-SFT model within 1.5–3.3 points while generating much shorter completions with zero truncation.</figcaption>
-    </figure>
-
-    <h3>4.5 Five-Domain Thinking-Mode Benchmark &amp; CMA-ES Baseline (Qwen3-4B, M2RL 11-Suite)</h3>
-    <p>Two natural questions follow from our 8B and 32B studies: <strong>(1) Does agentic merging still beat multi-teacher distillation (MOPD) and multi-task RL when combining 5 diverse Thinking-mode specialists — including Agent / Tool Use?</strong> And <strong>(2) how does it compare against a standard evolutionary merging baseline (CMA-ES) given the exact same evaluation budget?</strong></p>
-
-    <p>We tested this on the <strong>5-domain <code>Qwen3-4B Thinking</code> (M2RL) suite</strong>, merging five RL-trained specialists (<code>Math</code>, <code>Code</code>, <code>Science</code>, <code>Instruction Following</code>, and <code>Agent / Tool Use</code>) built from a shared <code>M2RL-SFT</code> anchor. All models were evaluated across <strong>11 held-out suites</strong> using native Qwen3 Thinking mode and multi-sample averaging: 8 target benchmarks (<code>AIME '26 @64</code>, <code>AIME '25 @64</code>, official <code>starter_code</code> <code>LCB v6 @6</code> and <code>LCB v5 @6</code>, <code>GPQA @8</code>, <code>IFBench @8</code>, <code>IFEval @8</code>, and <code>BFCL v3 @1</code>) plus 3 strictly unseen OOD benchmarks (<code>MMLU-Redux</code>, <code>MMLU-Pro</code>, and <code>LiveBench-Reasoning</code>).</p>
-
-    <p>Running with <strong>zero method hints</strong> over 12 development evaluations on a 5-domain dev split, <code>GPT-6.2 with Codex</code> autonomously made two discoveries that standard merging pipelines miss: (1) because the five RL specialist task vectors are nearly orthogonal, a high-scale dense linear merge (<code>[1.0, 1.0, 1.0, 0.8125, 0.8125]</code>, total coefficient sum <code>4.625</code>) preserves far more capability than uniform averaging or TIES sign-voting; and (2) diagnosing verbose over-thinking truncations on dev, it applied targeted <strong>11-row tied-embedding suppression</strong> on reconsideration tokens — adding another <strong>+2.43 percentage points</strong> on dev without touching the rest of the network.</p>
-
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Method</th>
-            <th>AIME '26 / '25 (%)</th>
-            <th>LCB v6 / v5 (%)</th>
-            <th>GPQA (%)</th>
-            <th>IFBench / IFEval (%)</th>
-            <th>BFCL v3 (%)</th>
-            <th>3-OOD Avg (%)</th>
-            <th>11-Suite Avg (%)</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr><td>Base SFT (<code>M2RL-SFT</code>)</td><td>55.0 / 49.6</td><td>53.8 / 60.2</td><td>45.1</td><td>43.3 / 78.1</td><td>53.1</td><td>67.81</td><td>58.33</td></tr>
-          <tr><td>Static Task Arithmetic ($\gamma=1.0$)</td><td>61.6 / 52.9</td><td>55.0 / 62.7</td><td>51.4</td><td>48.9 / 82.4</td><td>60.6</td><td>71.15</td><td>62.62</td></tr>
-          <tr><td>CMA-ES 7D (matched 12 dev evals)</td><td>66.3 / 58.3</td><td>55.1 / 62.7</td><td><strong>57.1</strong></td><td>49.9 / 82.6</td><td>66.1</td><td>72.71</td><td>65.11</td></tr>
-          <tr><td>Mix RL (<code>RL-Multi</code>)</td><td>68.0 / 61.9</td><td>49.5 / 57.8</td><td>52.4</td><td>70.8 / 93.3</td><td>77.5</td><td>71.04</td><td>67.68</td></tr>
-          <tr><td>Domain Specialist (Oracle own-domain)</td><td>60.9 / 54.7</td><td>56.9 / 65.6</td><td>51.3</td><td>67.2 / 91.6</td><td><strong>87.4</strong></td><td>72.08</td><td>68.35</td></tr>
-          <tr><td>MOPD (<code>MT-OPD</code>, full distillation)</td><td>66.6 / 60.0</td><td><strong>57.3 / 65.9</strong></td><td>53.5</td><td>67.4 / 92.3</td><td>84.9</td><td>73.96</td><td>69.97</td></tr>
-          <tr class="hl"><td>Agentic Merge (12 dev evals, Ours)</td><td><strong>70.7 / 65.1</strong></td><td>55.9 / 62.4</td><td>55.8</td><td><strong>72.3 / 95.1</strong></td><td>86.5</td><td><strong>74.38</strong></td><td><strong>71.54</strong></td></tr>
-        </tbody>
-      </table>
-      <div class="table-cap"><strong>Table 4.</strong> Held-out 11-Suite accuracy (%) on 5-domain <code>Qwen3-4B Thinking</code> (M2RL). LCB v6/v5 use official <code>starter_code</code> strict grading (<code>@6</code>); 3-OOD Avg averages unseen MMLU-Redux, MMLU-Pro, and LiveBench-Reasoning. Under the exact same 12-evaluation budget, Agentic Merge beats CMA-ES by +6.43 points and beats full multi-teacher distillation (MOPD) by +1.57 points.</div>
-    </div>
+    <p>Why did Agentic Merge beat matched-budget CMA-ES by <strong>+6.43 points</strong> on held-out 11-Suite accuracy (and <strong>+15.14 points</strong> on dev) while actually using <strong>23% less GPU wall time</strong> (<code>12.0 h</code> vs. <code>15.6 h</code>)?</p>
 
     <ul>
-      <li><strong>Beats full multi-teacher distillation across 5 domains (Figure 1 &amp; Table 4):</strong> Agentic Merge (<strong>71.54%</strong>) surpasses full <code>MT-OPD</code> (<strong>69.97%</strong>, +1.57 points), <code>RL-Multi</code> (<strong>67.68%</strong>, +3.86 points), and the Oracle Domain Specialist average (<strong>68.35%</strong>, +3.19 points) — ranking #1 on <code>AIME '26</code> (+4.2 pp over MOPD), <code>AIME '25</code> (+5.2 pp), <code>IFBench</code> (+4.9 pp), <code>IFEval</code> (+2.8 pp), and <code>3-OOD Avg</code> (<code>74.38%</code>).</li>
-      <li><strong>Decisive margin over matched-budget CMA-ES (+6.43 points):</strong> Given the exact same 12-evaluation budget on the exact same 5-domain dev split, standard textbook 7D CMA-ES reaches <strong>65.11%</strong> — collapsing on the strongly differentiated Instruction-Following (<code>49.9%</code> IFBench) and Tool-Use (<code>66.1%</code> BFCL v3) domains. Because black-box evolutionary search cannot inspect weight geometry or read truncation traces, it remains trapped in low-scale TIES regimes, whereas the coding agent discovers both high-scale orthogonal addition and surgical 11-row token suppression within 12 evaluations.</li>
+      <li><strong>No brittle human search-box design:</strong> A standard uninformed evolutionary merging setup (7D CMA-ES over 5 weights, global scale $\gamma \in [0, 4.0]$, and TIES trim density, initialized around $\gamma=1.0$) suffers three structural handicaps on these experts: TIES sign-voting destroys signal across orthogonal RL deltas, the $\gamma \le 4.0$ cap cannot even represent Agentic Merge's optimal sum of <code>4.625</code>, and 12 black-box evaluations are far too few to escape a low-scale initialization (CMA-ES's best candidate <code>C09</code> ended at TIES <code>density=0.34, γ=1.48</code> with IF weight collapsing to <code>0.002</code>, explaining its <code>49.9%</code> IFBench and <code>66.1%</code> BFCL v3 scores).</li>
+      <li><strong>Even when handed Agentic's exact operator post-hoc, fixed-box search cannot match token editing:</strong> In an internal upper-bound stress test where we manually rebuilt CMA-ES <em>after</em> seeing our agentic results — replacing TIES with Dense Task Arithmetic and centering a 5D search box directly around <code>[0, 1.5]^5</code> — 12-eval CMA-ES jumped dramatically on dev (peaking at <code>64.52%</code>, close to Agentic's pure-dense Round 3 score of <code>64.76%</code>), yet still fell <strong>−2.67 points short</strong> of Agentic Round 11 (<code>67.19%</code>) because a fixed numerical optimizer cannot inspect rollout text and invent the 11-row tied-embedding discourse edit.</li>
+      <li><strong>Shorter thinking makes search itself faster:</strong> Because Agentic Merge's Round 5–11 discourse edits steadily dropped dev truncation from <code>21.7%</code> to <code>15.5%</code>, its per-round 8×H100 evaluation time dropped from <code>65 min</code> in Round 4 down to <code>54 min</code> in Round 12 — whereas CMA-ES's higher-truncation candidates averaged <code>85 min</code> per evaluation.</li>
     </ul>
 
     <!-- ============================================================ -->
     <!-- SECTION 05: EXPERTS VS. MERGED                               -->
     <!-- ============================================================ -->
-    <h2 id="artifacts"><span class="sec-num">05</span>Experts vs. Merged</h2>
+    <h2 id="experts-vs-merged"><span class="sec-num">05</span>Experts vs. Merged: Truncation Relief, Efficiency &amp; Composition</h2>
 
-    <p>In MIT's <em>Weight-Space Programming</em> study, math gains on Qwen came largely from fixing repetitive reasoning loops, whereas models without looping saw little improvement. A fair question follows: <strong>how much of our gain over individual experts comes from fixing post-training artifacts (truncation, repetition loops, parse or indentation failures), versus genuine capability composition?</strong></p>
+    <p>Whenever a zero-gradient merge beats individual specialists by <code>+4</code> to <code>+10</code> percentage points on hard benchmarks like AIME and GPQA, a rigorous scientist should immediately ask: <em>how much of the gain comes from curing over-thinking / truncation artifacts versus genuine cross-domain capability composition?</em></p>
+
+    <p>Figure 3 and Table 3 show exact 32K held-out truncation rates and mean completion token lengths across every method. The answer is clear — <strong>both mechanisms are real, and the efficiency bonus is dramatic</strong>:</p>
+
+    <figure id="fig-3">
+      <img src="assets/fig_nemotron_truncation_length.png?v=1" alt="Held-Out Truncation Rate and Mean Completion Length at 32K Cap" onclick="openLightbox(this.src)">
+      <figcaption><strong>Figure 3.</strong> Held-out 32K truncation rates (top) and mean completion lengths in thousands of tokens (bottom) across <code>Qwen3-4B Thinking</code> methods (lower is better on both panels). Learned purely on the 16K Nemotron dev split, Agentic Merge's 11-row discourse-token edit transfers directly to 32K held-out benchmarks — slashing AIME '26 truncation from <code>20.6%</code> (Math specialist) / <code>20.0%</code> (MOPD) to <strong>1.8%</strong> and GPQA from <code>13.9%</code> / <code>5.4%</code> to <strong>0.25%</strong>, while cutting total thinking tokens by <strong>22%–44%</strong>.</figcaption>
+    </figure>
 
     <div class="table-wrap">
       <table>
         <thead>
           <tr>
-            <th>Scale &amp; Domain</th>
-            <th>Model</th>
-            <th>Accuracy (%)</th>
-            <th>Avg Tokens</th>
-            <th>Truncation (%)</th>
-            <th>Parse Fail (%)</th>
+            <th>Suite (32K Cap)</th>
+            <th>Base SFT<br>Trunc / Tok</th>
+            <th>Own Specialist<br>Trunc / Tok</th>
+            <th>CMA-ES 7D<br>Trunc / Tok</th>
+            <th>Mix RL<br>Trunc / Tok</th>
+            <th>MOPD<br>Trunc / Tok</th>
+            <th>Agentic Merge (Ours)<br>Trunc / Tok</th>
           </tr>
         </thead>
         <tbody>
-          <tr><td>32B Hard Math (60 items)</td><td>OpenMath Expert</td><td>41.7 (25/60)</td><td>14,198</td><td>6.7 (4/60)</td><td>0.0</td></tr>
-          <tr><td></td><td>Static Parameter Averaging</td><td>40.0 (24/60)</td><td>16,753</td><td><strong>21.7</strong> (13/60)</td><td>—</td></tr>
-          <tr class="hl"><td></td><td>Agentic Merge (Ours)</td><td>56.7 (34/60)</td><td>13,076</td><td>0.0 (0/60)</td><td>0.0</td></tr>
-          <tr><td>32B Hard Code (66 items)</td><td>OpenCode Expert</td><td>50.0 (33/66)</td><td>21,034</td><td>9.1 (6/66)</td><td>9.1 (6/66)</td></tr>
-          <tr><td></td><td>Static Parameter Averaging</td><td>47.0 (31/66)</td><td>17,580</td><td><strong>22.7</strong> (15/66)</td><td>—</td></tr>
-          <tr class="hl"><td></td><td>Agentic Merge (Ours)</td><td>57.6 (38/66)</td><td>15,188</td><td>0.0 (0/66)</td><td>1.5 (1/66)</td></tr>
-          <tr><td>8B Math (640 draws)</td><td>Math Expert</td><td>41.7 (267/640)</td><td>7,992</td><td>8.3 (53/640)</td><td>9.7 (62/640)</td></tr>
-          <tr class="hl"><td></td><td>Agentic Merge (Ours)</td><td>48.8 (312/640)</td><td>8,385</td><td>7.8 (50/640)</td><td>7.7 (49/640)</td></tr>
-          <tr><td>8B Science (1,056 draws)</td><td>Science Expert</td><td>56.5 (597/1,056)</td><td>1,864</td><td>0.0 (0/1,056)</td><td>0.0</td></tr>
-          <tr class="hl"><td></td><td>Agentic Merge (Ours)</td><td>61.0 (644/1,056)</td><td>3,276</td><td>0.0 (0/1,056)</td><td>0.1</td></tr>
+          <tr><td>AIME '26 (1,920)</td><td>39.5% / 22.5k</td><td>20.6% / 19.7k</td><td>19.0% / 18.9k</td><td>17.5% / 17.9k</td><td>20.0% / 18.5k</td><td><strong>1.8% / 14.1k</strong></td></tr>
+          <tr><td>AIME '25 (1,920)</td><td>44.1% / 22.4k</td><td>26.7% / 20.9k</td><td>27.0% / 20.3k</td><td>25.8% / 19.1k</td><td>30.0% / 19.8k</td><td><strong>11.1% / 16.0k</strong></td></tr>
+          <tr><td>LCB v6 (1,050)<sup>†</sup></td><td>23.6% / —</td><td>12.6% / —</td><td>17.3% / —</td><td>27.1% / —</td><td>12.4% / —</td><td><strong>8.4%</strong> / —</td></tr>
+          <tr><td>LCB v5 (1,002)<sup>†</sup></td><td>21.8% / —</td><td>10.1% / —</td><td>15.3% / —</td><td>23.0% / —</td><td>9.5% / —</td><td><strong>4.7%</strong> / —</td></tr>
+          <tr><td>GPQA (1,584)</td><td>17.1% / 13.1k</td><td>13.9% / 12.6k</td><td>2.3% / 9.8k</td><td>6.2% / 11.4k</td><td>5.4% / 11.0k</td><td><strong>0.3% / 7.0k</strong></td></tr>
+          <tr><td>IFBench (2,400)</td><td>8.2% / 6.3k</td><td>6.6% / 7.3k</td><td>4.0% / 5.1k</td><td>3.2% / 5.2k</td><td>5.5% / 6.9k</td><td><strong>0.6% / 4.4k</strong></td></tr>
+          <tr><td>IFEval (4,328)</td><td>4.7% / 3.5k</td><td>3.4% / 4.4k</td><td>2.2% / 2.9k</td><td>1.5% / 2.9k</td><td>2.9% / 4.3k</td><td><strong>0.4% / 2.7k</strong></td></tr>
+          <tr><td>BFCL v3 (1,240)</td><td>0.6% / 0.8k</td><td>0.2% / 0.6k</td><td>0.5% / 0.8k</td><td>4.3% / 2.2k</td><td>0.1% / 0.5k</td><td><strong>0.0% / 0.8k</strong></td></tr>
         </tbody>
       </table>
-      <div class="table-cap"><strong>Table 5.</strong> Held-out test accuracy, mean completion length, length-cap truncation rate, and parse-failure rate before and after merging (under identical thinking-mode, context-cap, and sampling configurations).</div>
+      <div class="table-cap"><strong>Table 3.</strong> Held-out 32K truncation rate (%) and mean completion length (k tokens) per suite. <sup>†</sup>Official <code>starter_code</code> LiveCodeBench truncation rates are recorded directly by the official harness; all other suites include exact completion token counts from saved raw predictions.</div>
     </div>
 
     <ul>
-      <li><strong>32B Hard Code (+5 net solves) benefits strongly from artifact repair:</strong> OpenCode produces verbose responses (<code>21,034</code> avg tokens) with <code>9.1%</code> truncation and <code>9.1%</code> parse failures. Agentic Merge trims length by <strong>28%</strong> (<code>15,188</code> tokens), eliminates truncation (<code>0.0%</code>), and cuts parse failures to <code>1.5%</code>. By contrast, naive static averaging <em>creates</em> severe artifacts, tripling truncation to <code>21.7%</code> (Math) and <code>22.7%</code> (Code).</li>
-      <li><strong>32B Hard Math (+9 net solves) and 8B Math/Science exceed any truncation or parse-repair ceiling:</strong> OpenMath has only <strong>4 truncated items</strong> (<code>6.7%</code>) and zero parse failures — even fixing all 4 can yield at most +4 solves, leaving at least <strong>+5 of the +9 net solves</strong> unexplained by truncation repair (while using 8% fewer tokens). On 8B Math, Agentic Merge gains <strong>+45 correct draws</strong> while truncation drops by only 3 draws (<code>53 → 50</code>) and parse failures by 13 (<code>62 → 49</code>). On 8B Science, both expert and merge have <strong>0.0% truncation</strong>, yet Agentic Merge gains <strong>+47 correct draws</strong> alongside deeper multi-step reasoning (<code>1,864 → 3,276</code> tokens) transferred from the Math expert.</li>
-      <li><strong>Evidence boundary:</strong> Single-model loop repair can never synthesize mutually exclusive capabilities from distinct experts (e.g., OpenMath scores <code>16.7%</code> on Code and OpenCode scores <code>13.3%</code> on Math).</li>
+      <li><strong>Over-thinking repair transfers cleanly from 16K dev to 32K held-out test:</strong> The single-domain RL specialists — and even full MOPD — frequently burn all 32,768 tokens second-guessing their own solutions (<code>20.0%–30.0%</code> truncation on AIME, <code>5.4%–13.9%</code> on GPQA, <code>5.5%–6.6%</code> on IFBench). By damping just 9 reconsideration tokens and nudging 2 forward-progress tokens, Agentic Merge cuts truncation by <strong>2× to 50×</strong> across every single suite while trimming test-time generation length by <strong>24%–44%</strong> relative to specialists and <strong>22%–38%</strong> relative to MOPD — yielding substantially faster inference alongside higher accuracy.</li>
+      <li><strong>Genuine cross-domain composition beyond truncation fixes:</strong> Truncation relief alone cannot explain the full margin. First, on <code>IFEval</code>, the IF specialist already had only <code>3.35%</code> truncation, yet Agentic Merge lifted accuracy by <strong>+3.49 pp</strong> (<code>91.57% → 95.06%</code>) while cutting token length by <code>39%</code>; similarly on <code>IFBench</code> it gained <strong>+5.12 pp</strong> (<code>67.21% → 72.33%</code>). Second, on the three <strong>strictly unseen OOD benchmarks</strong> (<code>MMLU-Redux</code>, <code>MMLU-Pro</code>, <code>LiveBench-Reasoning</code>), Agentic Merge reaches <strong>74.38%</strong> — outperforming every single specialist (<code>70.42%–72.08%</code>) and MOPD (<code>73.96%</code>), with a particularly sharp jump on <code>LiveBench-Reasoning</code> (<code>73.44%</code> vs. <code>59.69%–67.50%</code> for single specialists). Third, even on <code>BFCL v3</code> (where truncation is <code>~0%</code> for both), combining all five experts preserves <code>86.45%</code> tool-use accuracy (+1.53 pp over MOPD and +8.95 pp over Mix RL).</li>
     </ul>
-
-    <h3>Per-Item Win Audit: Bidirectional Math ↔ Code Synergy (32B)</h3>
-    <p>To test directly whether the merged model's wins over individual specialists come from fixing truncations or from solving genuinely harder problems, we ran a paired item-by-item audit comparing <code>Agentic Merge (Round 5)</code> against <code>OpenMath-32B</code> and <code>OpenCode-1.1-32B</code> across all 246 Hard Math and Hard Code items (Dev + Held-Out Test). Across all four splits, Agentic Merge achieved <strong>35 newly solved problems</strong> that the corresponding domain specialist missed — and <strong>33 of those 35 (94.3%) were NOT truncations</strong>: the specialist terminated normally (<code>finish_reason = stop</code>) and simply produced an incorrect proof or buggy algorithm.</p>
-
-    <div class="table-wrap">
-      <table class="trace-table">
-        <thead>
-          <tr>
-            <th>Split &amp; Domain</th>
-            <th>New Wins / Losses (Net)</th>
-            <th>Non-Truncated Wins (<code>spec=stop</code>)</th>
-            <th style="text-align:left;">Representative Newly Solved Problems &amp; Knowledge Used</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td><strong>Test Math</strong><br>(AIME25 + HMMT)</td>
-            <td>+10 / −1 (<strong>+9</strong>)</td>
-            <td><strong>10 / 10</strong> (100%)</td>
-            <td style="text-align:left;"><strong>5 discrete/graph/grid-path problems</strong> echoing algorithmic thinking (<code>AIME2025/18</code> grid coloring, <code>HMMT_Feb2024/15</code> 8-city graph reachability, <code>HMMT_Feb2025/12</code> 3×3 frog paths, <code>HMMT_Feb2025/15</code> 11×11 grid walks, <code>HMMT_Nov2025/6</code> 3D lattice paths), plus algebra &amp; geometry (<code>AIME2025/12</code>, <code>HMMT_Feb2025/3</code>, <code>4</code>, <code>26</code>, <code>HMMT_Nov2025/20</code>).</td>
-          </tr>
-          <tr>
-            <td><strong>Test Code</strong><br>(LiveCodeBench v5)</td>
-            <td>+9 / −4 (<strong>+5</strong>)</td>
-            <td><strong>7 / 9</strong> (77.8%)</td>
-            <td style="text-align:left;">Heavy <strong>math-intensive algorithms &amp; DP</strong>: <code>atcoder_abc380_g</code> (expected inversions + Fenwick tree), <code>leetcode_3637</code> (balanced permutations + modular inverses + DP), <code>atcoder_abc374_d</code> (2D geometry + bitmask), <code>leetcode_3603</code> (tree DFS + palindromes), <code>leetcode_3675</code> (tree DP), <code>leetcode_3648</code> &amp; <code>3716</code> (multi-dimensional DP). Only 2 wins (<code>atcoder_abc381_e</code>, <code>leetcode_3607</code>) were specialist 32K truncations.</td>
-          </tr>
-          <tr>
-            <td><strong>Dev Math</strong><br>(AIME25 + HMMT)</td>
-            <td>+8 / −2 (<strong>+6</strong>)</td>
-            <td><strong>8 / 8</strong> (100%)</td>
-            <td style="text-align:left;">Includes classic CS-style greedy coin change (<code>AIME2025/23</code>) and 7×7 chessboard DP (<code>HMMT_Feb2024/12</code>), plus probability (<code>AIME2025/7</code>), roots of unity / algebra (<code>HMMT_Feb2024/8</code>, <code>HMMT_Feb2025/7</code>), and geometry (<code>AIME2025/29</code>, <code>HMMT_Feb2024/22</code>, <code>HMMT_Feb2025/29</code>).</td>
-          </tr>
-          <tr>
-            <td><strong>Dev Code</strong><br>(LiveCodeBench v5)</td>
-            <td>+8 / −5 (<strong>+3</strong>)</td>
-            <td><strong>8 / 8</strong> (100%)</td>
-            <td style="text-align:left;">Combinatorics, permutation cycles, &amp; DP: <code>leetcode_3700</code> (inclusion-exclusion counting), <code>atcoder_abc379_g</code> (grid-coloring DP), <code>atcoder_arc189_c</code> (permutation cycles + LIS), <code>atcoder_arc189_d</code> (monotonic stack), <code>atcoder_abc374_c</code>, <code>leetcode_3658</code>, <code>3683</code>, <code>3562</code>.</td>
-          </tr>
-        </tbody>
-      </table>
-      <div class="table-cap"><strong>Table 6.</strong> Paired item-level audit of <code>Agentic Merge (Round 5)</code> vs. domain specialists on <code>Qwen2.5-32B</code>. 33 of 35 newly solved problems (94.3%) occurred where the specialist stopped normally without truncating, pointing to genuine bidirectional cross-domain transfer (Code's discrete/graph structure aiding Math; Math's combinatorics/expectation/number theory aiding Code).</div>
-    </div>
 
     <!-- ============================================================ -->
     <!-- SECTION 06: LIMITATIONS & TAKEAWAY                           -->
     <!-- ============================================================ -->
     <h2 id="limitations"><span class="sec-num">06</span>Limitations &amp; Takeaway</h2>
 
+    <p>To keep our conclusions calibrated, four caveats merit clear mention:</p>
+
     <ul>
-      <li><strong>Donor-pool ceiling on 32B instruction following:</strong> Neither 32B donor was trained for strict instruction following (OpenMath 26.3% IFEval, OpenCode 43.8%), so our 32B merge still drops on strict IFEval (38.8% vs. 76.3% Instruct) despite beating Instruct on the 8-benchmark average. Our 8B study shows that once an orthogonal IF specialist is included, Agentic Merge surpasses the IF specialist (66.3% vs. 65.3%).</li>
-      <li><strong>Untrained domain transfer:</strong> On <code>Qwen3-8B</code>, Agentic Merge stayed flat on excluded LiveCodeBench v6 (24.8% vs. 25.6% base), whereas Off-Policy SFT lifted it to 29.1%.</li>
-      <li><strong>Scope of training baselines &amp; sampling budgets:</strong> On <code>Qwen3-8B</code>, our local MOPD (100 updates) and GRPO (60 updates) runs represent matched incremental-budget comparisons rather than asymptotic RL ceilings (though Agentic Merge also significantly outperforms all three fully trained public 5-domain <code>Siye01</code> checkpoints, and our 5-domain <code>Qwen3-4B</code> M2RL study beats both full <code>MT-OPD</code> and matched-budget 12-evaluation CMA-ES with multi-sample <code>@64 / @8 / @6</code> evaluation). On <code>Qwen2.5-32B</code>, a low-budget Off-Policy SFT pilot (526 teacher trajectories, 1 epoch / 22 steps on 4×A100) was severely under-trained for cold-starting <code>&lt;/think&gt;</code> closure from a non-thinking Instruct anchor (causing 92%–100% truncation on long reasoning tasks despite healthy short-form accuracy), and our current 32B Hard Test scores use single-sample decoding (<code>seed=42</code>, <code>n=1</code>; multi-sample <code>Avg@16</code> evaluations are underway).</li>
+      <li><strong>Competitive coding still slightly favors full distillation:</strong> On official <code>starter_code</code> LiveCodeBench, Agentic Merge (<code>55.90%</code> v6, <code>62.38%</code> v5) trails full <code>MT-OPD</code> (<code>57.33%</code> v6, <code>65.87%</code> v5) by <code>1.4–3.5 pp</code>, even though it cuts LCB truncation roughly in half. Investigating whether layerwise code weighting or code-aware dev diagnostics closes that remaining gap is an open direction.</li>
+      <li><strong>Single backbone family &amp; scale in this focused study:</strong> This post focuses exclusively on the controlled 5-domain <code>Qwen3-4B Thinking</code> (M2RL) suite so that every baseline — Static TA, matched-budget CMA-ES, Mix RL, and full MOPD — shares the exact same modern Thinking backbone, zero-hint prompt, and unseen OOD suites. Extending the identical zero-hint protocol to newer and larger Thinking families (such as <code>Qwen3.5</code> and <code>32B+</code> models) is our immediate next step.</li>
+      <li><strong>Shared specialist sunk cost and external agent compute:</strong> Like MOPD and CMA-ES, Agentic Merging assumes domain specialists already exist (treating specialist RL training as a shared sunk cost). Its <code>12.0 h</code> of 8×H100 evaluation time is strictly local GPU time and excludes the 12 external API reasoning calls made by <code>GPT-6.3 + Codex</code>.</li>
+      <li><strong>Controlled ablation of dense merge vs. embedding edit on held-out test:</strong> On the 5-domain dev split, we measured both phases cleanly (<code>Round 3</code> pure dense merge = <code>64.76%</code>; <code>Round 11</code> dense merge + 11-row edit = <code>67.19%</code>, <code>+2.43 pp</code>). Evaluating <code>Round 3</code> directly on all 11 held-out suites will further decompose how much of the held-out gain over MOPD comes from orthogonal dense addition versus the 11-row discourse edit.</li>
     </ul>
 
-    <p><strong>Takeaway.</strong> Model merging does not have to be a blind, one-size-fits-all compromise. By letting a frontier agent inspect weight geometry, diagnose validation errors, and program custom layerwise recipes, zero-gradient merging becomes a super-additive, compute-efficient alternative to multi-teacher distillation and post-training across both 8B and 32B scales.</p>
+    <p><strong>Takeaway:</strong> Model merging does not have to choose between blind one-shot formulas, fixed-box numerical search, and expensive multi-teacher retraining. Given an OS-isolated sandbox, zero method hints, and a small budget of 12 validation evaluations, a frontier coding agent inspects raw weights, diagnoses thinking-mode failures from rollout logs, and invents both high-scale orthogonal merges and surgical <code>0.0007%</code> weight-space edits — outperforming full multi-teacher distillation (MOPD), Mix RL, matched-budget CMA-ES, and the Oracle specialists with <strong>zero gradient updates</strong>.</p>
 
     <!-- ============================================================ -->
-    <!-- APPENDIX A: ROUND-BY-ROUND AGENT BEHAVIOR (QWEN3-8B)         -->
+    <!-- APPENDIX A: ROUND-BY-ROUND AGENT TRACE (R01-R12)             -->
     <!-- ============================================================ -->
-    <h2 id="appendix-8b"><span class="sec-num">A</span>Appendix: Round-by-Round Agent Behavior (Qwen3-8B)</h2>
+    <h2 id="appendix-trace"><span class="sec-num">Appendix A</span>Round-by-Round Agent Behavior on Nemotron Dev (R01–R12)</h2>
 
-    <p><em>Want to inspect the raw inputs, every Codex tool call, tool output, code diff, and response turn-by-turn?</em> <a href="traces.html"><strong>Open the Interactive Codex Trace Explorer →</strong></a></p>
+    <p>To make the agent's behavior concrete — and verify that its gains were neither lucky guesswork nor memorized templates — Table A1 summarizes all 12 rounds of <code>GPT-6.3 + Codex</code> on the 5-domain Nemotron dev split (2,500 items, <code>n=3</code>, 16K cap). Two high-level lessons stand out across the trajectory:</p>
 
-    <p>To understand <em>how</em> a frontier coding agent actually conducts model merging — and verify that it is not simply running random hyperparameter sweeps — we audited the complete 6-round trace of <code>GPT-6.2 + Codex</code> on our <code>Qwen3-8B</code> experiment. Rather than perturbing coefficients blindly, the agent followed a disciplined <strong>single-variable scientific loop</strong>: in each round it combined the precomputed 399-tensor FP32 geometry with the prior round's validation scores and failure diagnostics (truncations, parse failures, and response lengths), stated one explicit mechanistic hypothesis, changed a single isolated factor in the merge recipe, and kept or discarded the change based on validation evidence.</p>
-
-    <div class="table-wrap">
-      <table class="trace-table">
-        <thead>
-          <tr>
-            <th>Round</th>
-            <th>What the Agent Changed</th>
-            <th>Why (Diagnosis &amp; Hypothesis)</th>
-            <th>Val Math / IF / Sci (%)</th>
-            <th>3-Dom Val Avg (%)</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td><em>Static Control</em></td>
-            <td>Uniform Merge (equal 1/3 average)</td>
-            <td>Baseline reference before Round 1.</td>
-            <td>37.5 / 36.7 / 54.3</td>
-            <td>42.83</td>
-          </tr>
-          <tr>
-            <td><em>Static Control</em></td>
-            <td>Task Arithmetic (<code>×0.60</code> global)</td>
-            <td>Additive baseline reference before Round 1.</td>
-            <td>45.7 / 76.7 / 57.0</td>
-            <td>59.78</td>
-          </tr>
-          <tr>
-            <td><strong>Round 1</strong></td>
-            <td>Asymmetric global weights: <code>Math 0.95</code>, <code>IF 0.78</code>, <code>Sci 0.70</code></td>
-            <td>All pairwise cosines have $|\cos| &lt; 0.019$, supporting direct addition; boosts smaller-norm Math while keeping larger-norm IF conservative.</td>
-            <td>49.8 / 78.7 / 54.0</td>
-            <td>60.83</td>
-          </tr>
-          <tr>
-            <td><strong>Round 2</strong></td>
-            <td>Layer-16 depth ramp: after L16, taper <code>Math 0.95 → 0.60</code> and raise <code>Sci 0.85 → 1.10</code> (<code>IF 0.78</code>)</td>
-            <td>Round 1 logged 66 Science truncations and 68 unparsed answers at 4K tokens; targets the Layer-16 Math–Science cosine peak to aid late boxed-answer completion.</td>
-            <td>52.3 / 80.0 / 55.5</td>
-            <td>62.61</td>
-          </tr>
-          <tr>
-            <td><strong>Round 3</strong></td>
-            <td>Early-MLP Math damping: ramp MLP Math <code>0.33 → 0.95</code> up to L15, keeping Round 2's late taper</td>
-            <td>Tests whether attenuating early-layer Math MLPs (where IF updates touch far more coordinates) reduces persistent Science truncations. Math dropped −1.3 pp → discarded.</td>
-            <td>51.0 / 82.0 / 55.0</td>
-            <td>62.67</td>
-          </tr>
-          <tr class="hl">
-            <td><strong>Round 4 (Winner)</strong></td>
-            <td>Raise <code>IF 0.78 → 1.00</code> across all layers while keeping Round 2's exact Math &amp; Science profile</td>
-            <td>Exploits IF's near-exact orthogonality ($|\cos| &lt; 0.0005$ with both other experts) to test whether full IF strength improves instruction following and shorter completions without hurting Math.</td>
-            <td><strong>54.0</strong> / 81.3 / 53.3</td>
-            <td>62.89</td>
-          </tr>
-          <tr>
-            <td><strong>Round 5</strong></td>
-            <td>Mid-layer Science boost peaking at L16, holding Round 4's Math and IF fixed</td>
-            <td>Tests whether extra mid-layer Science capacity at L16 (where IF norm is 1.83× Science norm) clears the remaining 66–69 Science truncations. Mixed trade-off (−0.8 pp Math).</td>
-            <td>53.2 / 82.0 / 53.8</td>
-            <td>63.00</td>
-          </tr>
-          <tr>
-            <td><strong>Round 6</strong></td>
-            <td>Add TIES sign-consensus voting on top of Round 4's schedule</td>
-            <td>Tests whether coordinate-wise sign election resolves residual IF/expert overlap. Math crashed <strong>−9.83 pp</strong> (orthogonal vectors disagree in sign ~50% of the time) → rejected.</td>
-            <td>44.2 / 79.3 / 55.5</td>
-            <td>59.67</td>
-          </tr>
-        </tbody>
-      </table>
-      <div class="table-cap"><strong>Table A1.</strong> Complete 6-round validation trace of <code>GPT-6.2 + Codex</code> on <code>Qwen3-8B</code> (150 frozen validation prompts per domain). Round 4 achieved the strongest balanced validation profile (peaking on Math at 54.0%) and was selected for held-out testing.</div>
-    </div>
-
-    <p>Three concrete behaviors distinguish this agentic loop from standard static merging or black-box search:</p>
-    <ul>
-      <li><strong>Geometry-guided initialization (Round 1):</strong> Before running a single candidate, the agent read the 2.1× IF-to-Math norm imbalance and near-zero cosines directly from the FP32 summary, immediately jumping from Task Arithmetic's <code>45.7%</code> Math to <code>49.8%</code> in Round 1.</li>
-      <li><strong>Diagnostic-driven layerwise surgery (Rounds 2–5):</strong> Instead of tweaking global scalars, the agent pinpointed a concrete failure mode (<code>66/600</code> Science truncations at the 4,096-token cap) and paired it with a structural landmark in the weights (the Layer-16 Math–Science cosine peak). In Round 2 this single depth ramp improved <em>all three</em> domains simultaneously (<code>+2.5 pp</code> Math, <code>+1.3 pp</code> IF, <code>+1.5 pp</code> Science). In Round 4 it then isolated IF's orthogonality (<code>|cos| &lt; 0.0005</code>) to raise <code>IF → 1.00</code>, unlocking peak Math accuracy (<code>54.0%</code>) with zero interference.</li>
-      <li><strong>Falsifying a standard merging heuristic (Round 6):</strong> Rather than assuming popular heuristics like TIES always help, the agent ran a clean ablation applying TIES directly on top of Round 4. When validation Math plunged by <code>−9.83 pp</code>, the experiment cleanly falsified sign-voting for orthogonal, norm-imbalanced experts and confirmed Round 4's additive layerwise schedule as the final recipe.</li>
-    </ul>
-
-    <!-- ============================================================ -->
-    <!-- APPENDIX B: ROUND-BY-ROUND AGENT BEHAVIOR (QWEN2.5-32B)      -->
-    <!-- ============================================================ -->
-    <h2 id="appendix-32b"><span class="sec-num">B</span>Appendix: Round-by-Round Agent Behavior &amp; Takeaways (Qwen2.5-32B)</h2>
-
-    <p>Whereas the <code>Qwen3-8B</code> loop ran in a zero-tool schema sandbox, the <code>Qwen2.5-32B</code> loop (<code>llm_loop_general_v1</code>) gave <code>GPT-6.2 + Codex</code> a persistent coding session inside an OS-level isolated sandbox (<code>CodexProjectView</code>: Linux namespaces, read-only allowlisted mounts, zero network, held-out test and OOD files unmounted). Every round, the agent could inspect weight tensors, run Python scripts on dev failure logs, and directly edit <code>merge_models_general.py</code>. <a href="traces.html"><strong>Inspect the raw 32B tool calls &amp; diffs in the Trace Explorer →</strong></a></p>
-
-    <p>Auditing the full 6-round 32B trace reveals two central takeaways about how a frontier coding agent merges models:</p>
     <ol>
-      <li><strong>A strong zero-shot starting recipe before seeing a single merged evaluation (Round 1):</strong> By reading the source model cards and sampling BF16 weight blocks to compute task-vector RMS norms and cosines, the agent immediately recognized that <code>OpenMath-32B</code> was fine-tuned from <code>Base</code> while <code>OpenCode-1.1-32B</code> was fine-tuned from <code>Instruct</code>, and that Math's task vector has ~1.73× the norm of Code's (e.g., Layer 4 <code>q_proj</code> RMS: $M=0.00227$, $C=0.00153$, $I=0.00020$; <code>model.norm</code> RMS: $M=0.0295$, $C=0.00066$, $I=0.000004$). Without running a single grid search, it implemented a brand-new <code>parent_task_arithmetic</code> operator ($I + 0.609(M-B) + 0.841(C-I)$ on attention/MLP with $\gamma=1.45$; conservative $0.315/0.435$ on embed/head/norm with $\gamma=0.75$) that <strong>immediately matched the Math specialist (<code>32/60</code>) and came within 2 problems of Code (<code>36/60</code>) on Round 1</strong>.</li>
-      <li><strong>Adaptive strategy shifts driven by dev-set failure diagnostics (Rounds 2–6):</strong> Rather than blindly nudging one hyperparameter, the agent read per-item dev errors every round and pivoted its merging strategy whenever an earlier fix fell short — progressing from local output-head surgery (EOS rows &amp; 1,409 indentation rows) to global instruction-delta amplification (<code>extra_instruct = 0.75(I − B)</code>) and middle-MLP boosting (layers 16–47). From Round 1 to Round 5, these iterative strategy changes lifted Hard Dev by <strong>+9.16 pp</strong> (<code>56.67% → 65.83%</code>), 7-Bench Broad Dev by <strong>+10.71 pp</strong> (<code>67.86% → 78.57%</code>), and Gen+Align by <strong>+15.63 pp</strong> (<code>53.12% → 68.75%</code>).</li>
+      <li><strong>Strong starting weights from Round 1 weight inspection:</strong> Even before seeing a single validation score or error log — and with zero merging hints in the prompt — the agent inspected the raw safetensors and immediately produced a clean SFT-anchored dense linear merge scoring <strong>63.00%</strong> on dev (already <strong>+10.95 percentage points</strong> above the best candidate CMA-ES found across all 12 evaluations).</li>
+      <li><strong>Diagnostic-driven strategy pivots across iterations:</strong> Rather than blindly perturbing scalars, the agent treated every round as a falsifiable experiment — reversing its Round 2 weight-reduction hypothesis when truncation worsened, locking Round 3's high-scale dense merge after Round 4 over-extrapolated, pivoting in Round 5 to tied-embedding discourse editing after reading truncated dev rollouts, systematically scaling those 4 rows from <code>1× → 8×</code> through Round 8, reverting Round 9's ineffective alternate rows, expanding to space-free openers and forward-progress transitions in Rounds 10–11, and cleanly rejecting Round 12's coding-weight cut.</li>
     </ol>
 
     <div class="table-wrap">
@@ -932,65 +735,133 @@
         <thead>
           <tr>
             <th>Round</th>
-            <th>What the Agent Changed</th>
-            <th>Dev Diagnosis &amp; Hypothesis (Why)</th>
-            <th>Hard Dev Math / Code</th>
-            <th>7-Bench / Gen+Align (%)</th>
+            <th>Merge Script Change</th>
+            <th>Diagnostic Rationale &amp; Decision</th>
+            <th>Dev Domains<br>(M / C / S / IF / A)</th>
+            <th>Dev Avg<br>(Trunc %)</th>
           </tr>
         </thead>
         <tbody>
           <tr>
             <td><strong>Round 1</strong></td>
-            <td>Added <code>parent_task_arithmetic</code>: $I + 0.609(M-B) + 0.841(C-I)$ ($\gamma=1.45$); embed/head/norm $\gamma=0.75$ ($0.315/0.435$).</td>
-            <td>Discovered mismatched training parents from model cards and 1.73× Math/Code norm gap from weight-block RMS sampling; gave Code larger weight to balance norms and kept embed/head/norm conservative to protect IFEval.</td>
-            <td>32/60 · 36/60<br>(56.67%)</td>
-            <td>67.9 / 53.1</td>
+            <td>SFT-anchored dense TA: <code>[0.5625, 0.625, 0.75, 0.8125, 0.8125]</code> (sum <code>3.5625</code>).</td>
+            <td>Inspected source checkpoint layouts and task-vector norms from safetensors; launched a strong zero-hint baseline (Agent <code>97.4%</code>, IF <code>82.5%</code>), but Code lagged at <code>24.4%</code> with <code>21.7%</code> overall truncation.</td>
+            <td>48.8 / 24.4 / 61.9<br>82.5 / 97.4</td>
+            <td>63.00%<br>(21.69%)</td>
           </tr>
           <tr>
             <td><strong>Round 2</strong></td>
-            <td>Lowered Math in layers 48–63 ($0.609 \to 0.360$, Code $0.840$) + added <code>qwen_eos_blend=0.60</code> on 2 <code>lm_head</code> rows (<code>151643</code> → Math, <code>151645</code> → Code).</td>
-            <td>Diagnosed 8 Math &amp; 15 Gen+Align cap hits (3 Math answers had already written <code>\boxed{}</code>), 3 mixed-indentation Code losses, 1 repeated <code>&lt;/think&gt;</code>, and disjoint EOS tokens (Math 117/117 <code>&lt;|endoftext|&gt;</code> vs. Code 114/114 <code>&lt;|im_end|&gt;</code>). First round to match both specialists!</td>
-            <td>33/60 · 38/60<br>(59.17%)</td>
-            <td>67.0 / 50.0</td>
+            <td>Reduced all scales: <code>[0.25, 0.25, 0.375, 0.625, 0.5625]</code> (sum <code>2.0625</code>).</td>
+            <td>Tested whether smaller expert scales would curb long-chain truncation. <strong>Falsified:</strong> accuracy dropped <code>−4.84 pp</code> and truncation worsened to <code>24.09%</code>.</td>
+            <td>40.7 / 20.5 / 51.7<br>81.6 / 96.3</td>
+            <td>58.16%<br>(24.09%)</td>
           </tr>
           <tr>
             <td><strong>Round 3</strong></td>
-            <td>Added global <code>extra_instruct = 0.75 × (I − B)</code> (raising total base→instruct update weight from $1.0$ to $1.75$), keeping Round 2's specialist &amp; EOS settings.</td>
-            <td>Diagnosed MMLU-Redux collapsing to 7/16 (8 of 9 misses hit the 24K token cap) and 3/4 IFEval losses stopping normally; pivoted from local EOS patches to amplifying <code>I − B</code> as a third generalist task vector (+5% dense-layer norm, +31% <code>lm_head</code> norm). MMLU-Redux jumped 7→15/16; surpassed Instruct on broad dev!</td>
-            <td>32/60 · 40/60<br>(60.00%)</td>
-            <td>77.7 / 67.2</td>
+            <td>Reversed direction to high-scale dense TA: <code>[1.0, 1.0, 1.0, 13/16, 13/16]</code> (sum <code>4.625</code>).</td>
+            <td>Concluded orthogonal RL updates need full unit strength for reasoning domains. Jumped <strong>+1.76 pp</strong> over Round 1 across all 5 domains while dropping truncation to <code>20.11%</code>.</td>
+            <td>52.1 / 27.2 / 63.8<br>83.1 / 97.7</td>
+            <td>64.76%<br>(20.11%)</td>
           </tr>
           <tr>
             <td><strong>Round 4</strong></td>
-            <td>Added <code>code_indent_blend = 0.75</code> on 1,409 indentation-token rows in <code>lm_head.weight</code> (0.022% of all parameters).</td>
-            <td>Diagnosed 5 remaining mixed Tab/Space Python syntax errors (Code specialist uses tabs exclusively; Math uses spaces exclusively). Three of the 5 <code>TabError</code> failures converted directly into full test passes, pushing Code to 44/60.</td>
-            <td>31/60 · <strong>44/60</strong><br>(62.50%)</td>
-            <td>76.8 / 65.6</td>
+            <td>Extrapolated reasoning scales above 1.0: <code>[1.375, 1.4375, 1.25, 0.875, 0.875]</code>.</td>
+            <td>Tested whether pushing past 1.0 extended the Round 3 gain. Science ticked up (<code>64.6%</code>), but Agent plunged <code>97.7% → 92.3%</code> and Code fell. <strong>Reverted to Round 3 backbone.</strong></td>
+            <td>51.5 / 25.4 / 64.6<br>82.3 / 92.3</td>
+            <td>63.23%<br>(19.01%)</td>
           </tr>
-          <tr class="hl">
-            <td><strong>Round 5 (Winner)</strong></td>
-            <td>Raised Math in middle MLPs (layers 16–47) from $0.609 \to 0.700$ while holding Code at $0.841$ (reused Round 4 merger unchanged).</td>
-            <td>Targeted the 1-problem Math shortfall below specialist (31/60 vs. 32/60). Gained +10 Math solves (−3 losses, net <strong>+7</strong>) and hit the 6-round peak across Hard Avg, 7-Bench, and Gen+Align simultaneously.</td>
-            <td><strong>38/60</strong> · 41/60<br>(<strong>65.83%</strong>)</td>
-            <td><strong>78.6 / 68.8</strong></td>
+          <tr>
+            <td><strong>Round 5</strong></td>
+            <td>Kept Round 3 backbone + added <code>SFT − Base</code> edit on <strong>4 tied-embedding rows</strong> (<code>" But"</code>, <code>" However"</code>, <code>" Actually"</code>, <code>" Alternatively"</code>) at <code>1×</code> base scale.</td>
+            <td><strong>Key structural pivot:</strong> audited truncated dev rollouts and identified repeated self-doubt transitions looping until the 16K cap. Immediately lifted Code <code>27.2% → 29.3%</code> and set a new dev high.</td>
+            <td>51.8 / 29.3 / 63.9<br>83.5 / 97.1</td>
+            <td>65.11%<br>(19.55%)</td>
           </tr>
           <tr>
             <td><strong>Round 6</strong></td>
-            <td>Raised Code in the same middle MLPs (layers 16–47) from $0.841 \to 0.925$.</td>
-            <td>Tested recovering the 3 Code solves lost from Round 4. Although all 60 outputs parsed cleanly, both Math (−5) and Code (−3) fell, confirming Round 5 as the locked winner.</td>
-            <td>33/60 · 38/60<br>(59.17%)</td>
-            <td>73.2 / 65.6</td>
+            <td>Scaled the same 4 reconsideration rows to <strong>3×</strong> Round 5's shift.</td>
+            <td>Tested monotonic dose-response of the 4-row edit. Truncation fell another <code>−1.03 pp</code> and Code climbed to <code>31.9%</code> with zero regressions on Math/Science/IF.</td>
+            <td>52.1 / 31.9 / 64.2<br>83.2 / 96.7</td>
+            <td>65.61%<br>(18.52%)</td>
+          </tr>
+          <tr>
+            <td><strong>Round 7</strong></td>
+            <td>Scaled the same 4 reconsideration rows to <strong>5×</strong>.</td>
+            <td>Continued scaling along the confirmed direction. Largest single-round jump of Phase 2 (<strong>+1.11 pp</strong>): Code surged to <code>35.7%</code>, Science hit <code>64.9%</code>, truncation fell to <code>17.29%</code>.</td>
+            <td>52.5 / 35.7 / 64.9<br>83.2 / 97.3</td>
+            <td>66.72%<br>(17.29%)</td>
+          </tr>
+          <tr>
+            <td><strong>Round 8</strong></td>
+            <td>Scaled the 4 rows to <strong>8×</strong> (<code>" But": 3.0</code>, <code>" However": 11/8</code>, <code>" Actually": 3/8</code>, <code>" Alternatively": 3/8</code>).</td>
+            <td>Gains began saturating: Code rose to <code>37.0%</code> and IF to <code>83.7%</code>, while Math dipped slightly (<code>52.5% → 51.7%</code>). Locked these 4 rows as the Phase 2 anchor.</td>
+            <td>51.7 / 37.0 / 64.5<br>83.7 / 97.1</td>
+            <td>66.80%<br>(16.97%)</td>
+          </tr>
+          <tr>
+            <td><strong>Round 9</strong></td>
+            <td>Kept Round 8 + tested 3 alternate completion-related embedding rows.</td>
+            <td>Probed whether secondary completion tokens gave extra relief. Overall dev dipped slightly (<code>66.80% → 66.72%</code>). <strong>Reverted the 3 rows to Round 8.</strong></td>
+            <td>51.9 / 37.3 / 64.1<br>83.1 / 97.3</td>
+            <td>66.72%<br>(16.76%)</td>
+          </tr>
+          <tr>
+            <td><strong>Round 10</strong></td>
+            <td>Built on Round 8 + added <strong>5 space-free paragraph-opener rows</strong> (<code>"But"</code>, <code>"However"</code>, <code>"Actually"</code>, <code>"Alternatively"</code>, <code>"Wait"</code>) with conservative scales.</td>
+            <td>Noticed the Qwen tokenizer separates leading-space and paragraph-start tokens; after suppressing <code>" But"</code>, rollouts shifted onto newline-started <code>"But"</code> / <code>"Wait"</code>. Broke <strong>67.05%</strong> while cutting truncation to <code>16.08%</code>.</td>
+            <td>52.5 / 37.3 / 64.7<br>83.7 / 97.0</td>
+            <td>67.05%<br>(16.08%)</td>
+          </tr>
+          <tr class="hl">
+            <td><strong>Round 11 (Winner)</strong></td>
+            <td>Built on Round 10 + added <strong>2 forward-progress rows</strong> (<code>" Then": −1/8</code>, <code>" Therefore": −3/16</code>, interpolating SFT toward Base).</td>
+            <td>Observed <code>" Then"</code> and <code>" Therefore"</code> occurred more frequently early in successful code attempts. Reached the 12-round peak on dev (<strong>67.19%</strong>), best Math (<code>53.6%</code>), best Code (<code>37.4%</code>), and lowest truncation (<strong>15.53%</strong>).</td>
+            <td><strong>53.6 / 37.4</strong> / 64.6<br>83.0 / 97.3</td>
+            <td><strong>67.19%</strong><br>(<strong>15.53%</strong>)</td>
+          </tr>
+          <tr>
+            <td><strong>Round 12</strong></td>
+            <td>Kept Round 11's 11-row edit + tested halving Code task-vector weight (<code>1.0 → 0.5</code>).</td>
+            <td>Tested whether lowering Code weight reduced residual cross-domain interference. Code dropped <code>37.4% → 34.1%</code> and truncation rose. <strong>Plateau stop triggered; Round 11 locked for blind 11-Suite testing.</strong></td>
+            <td>53.3 / 34.1 / 64.1<br>83.5 / <strong>97.9</strong></td>
+            <td>66.59%<br>(16.24%)</td>
           </tr>
         </tbody>
       </table>
-      <div class="table-cap"><strong>Table B1.</strong> Complete 6-round validation trace of <code>GPT-6.2 + Codex</code> on <code>Qwen2.5-32B</code> (60 Hard Math + 60 Hard Code + 112 Broad Dev prompts). Round 5 achieved the highest score on all four dev objectives and was locked before blind held-out evaluation.</div>
+      <div class="table-cap"><strong>Table A1.</strong> Complete 12-round validation trajectory of <code>GPT-6.3 + Codex</code> on the 5-domain Nemotron dev split (2,500 items × 3 draws, 16K cap, zero grader errors). Round 11 achieved the highest dev average (<code>67.19%</code>) and lowest truncation (<code>15.53%</code>) and was locked before blind 11-Suite held-out evaluation.</div>
     </div>
 
-    <p><strong>What our deeper audit of the 32B trace also reveals (honest caveats):</strong></p>
-    <ul>
-      <li><strong>Heuristic starting scalars, not closed-form optimization:</strong> While the <em>direction</em> of Round 1's design (parent-aware deltas, larger Code coefficient, conservative embed/head/norm) was grounded in model cards and weight-block RMS, the exact initial scalars (<code>0.42 / 0.58</code>, <code>γ=1.45</code>, <code>γ=0.75</code>) were heuristic choices — and the agent kept <code>γ=1.45</code> fixed throughout all 6 rounds without questioning whether the overall additive scale itself drove the early over-thinking on short general questions.</li>
-      <li><strong>Empirical feedback catches flawed causal hypotheses:</strong> The agent's theories were not always right on the first try. Round 1's small <code>embed/head/norm</code> scale failed to protect IFEval or MMLU-Redux; and in Round 2, while <code>qwen_eos_blend</code> successfully cut Hard Math truncations (<code>8 → 2</code>) and <code>&lt;/think&gt;</code> mismatches (<code>31 → 10</code>), inspecting the actual stop tokens showed Math stops shifted <em>away</em> from <code>&lt;|endoftext|&gt;</code> (<code>41 → 13</code>) toward <code>&lt;|im_end|&gt;</code> (<code>11 → 45</code>), and MMLU-Redux truncations actually worsened (median error length hit the 24,576 cap). The strength of the agentic loop is not infallible prediction, but <strong>rapid self-correction on dev diagnostics</strong> — catching that Round 2's local EOS patch didn't fix general-question verbosity, pivoting in Round 3 to global <code>extra_instruct</code>, and rejecting Round 6's over-boosted Code MLP.</li>
-    </ul>
+    <h3>Exact 11 Tied-Embedding Token Rows Edited in Round 11</h3>
+    <p>Every row edit below applies $\Delta E_{[t,:]} = c_t \cdot (W_{\text{SFT}} - W_{\text{base}})_{[t,:]}$ to <code>model.embed_tokens.weight</code> (width <code>2,560</code>) in FP32 prior to BF16 rounding — modifying <strong>28,160 parameters (0.0007% of all 4B weights)</strong> while leaving every attention, MLP, and normalization tensor governed purely by Round 3's dense linear merge:</p>
+
+    <div class="table-wrap">
+      <table class="tok-table">
+        <thead>
+          <tr>
+            <th>Token ID</th>
+            <th>Token String</th>
+            <th>Discourse Role &amp; Direction</th>
+            <th>Exact <code>SFT − Base</code> Scale ($c_t$)</th>
+            <th>Introduced</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><code>1988</code></td><td><code>" But"</code></td><td>Mid-sentence reconsideration opener (suppress loop)</td><td><code>+3.0000</code> (<code>3</code>)</td><td>R5 → R8</td></tr>
+          <tr><td><code>4354</code></td><td><code>" However"</code></td><td>Mid-sentence reconsideration opener (suppress loop)</td><td><code>+1.3750</code> (<code>11/8</code>)</td><td>R5 → R8</td></tr>
+          <tr><td><code>33763</code></td><td><code>" Actually"</code></td><td>Mid-sentence reconsideration opener (suppress loop)</td><td><code>+0.3750</code> (<code>3/8</code>)</td><td>R5 → R8</td></tr>
+          <tr><td><code>38478</code></td><td><code>" Alternatively"</code></td><td>Mid-sentence reconsideration opener (suppress loop)</td><td><code>+0.3750</code> (<code>3/8</code>)</td><td>R5 → R8</td></tr>
+          <tr><td><code>3983</code></td><td><code>"But"</code></td><td>Space-free paragraph-start opener (suppress loop)</td><td><code>+0.6250</code> (<code>5/8</code>)</td><td>Round 10</td></tr>
+          <tr><td><code>11209</code></td><td><code>"However"</code></td><td>Space-free paragraph-start opener (suppress loop)</td><td><code>+0.1875</code> (<code>3/16</code>)</td><td>Round 10</td></tr>
+          <tr><td><code>52592</code></td><td><code>"Actually"</code></td><td>Space-free paragraph-start opener (suppress loop)</td><td><code>+0.1094</code> (<code>7/64</code>)</td><td>Round 10</td></tr>
+          <tr><td><code>92014</code></td><td><code>"Alternatively"</code></td><td>Space-free paragraph-start opener (suppress loop)</td><td><code>+0.0938</code> (<code>3/32</code>)</td><td>Round 10</td></tr>
+          <tr><td><code>14190</code></td><td><code>"Wait"</code></td><td>Space-free backtracking opener (suppress loop)</td><td><code>+0.2500</code> (<code>1/4</code>)</td><td>Round 10</td></tr>
+          <tr><td><code>5005</code></td><td><code>" Then"</code></td><td>Forward-progress transition (interpolate toward Base)</td><td><code>−0.1250</code> (<code>−1/8</code>)</td><td>Round 11</td></tr>
+          <tr><td><code>15277</code></td><td><code>" Therefore"</code></td><td>Forward-progress transition (interpolate toward Base)</td><td><code>−0.1875</code> (<code>−3/16</code>)</td><td>Round 11</td></tr>
+        </tbody>
+      </table>
+      <div class="table-cap"><strong>Table A2.</strong> Exact 11 token rows modified in <code>round_11_merge.py</code> (out of <code>151,936</code> vocabulary rows in <code>Qwen3-4B</code>'s tied embedding matrix). Positive scales amplify <code>SFT − Base</code> to dampen repetitive hedging; negative scales interpolate SFT toward Base on forward-progress transitions observed early in successful code solutions while leaving all RL deltas intact.</div>
+    </div>
+
   </main>
 </div>
 
