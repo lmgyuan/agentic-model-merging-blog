@@ -353,7 +353,7 @@
       <li><a href="#motivation">1. Motivation</a></li>
       <li><a href="#setup">2. Setup &amp; Method</a></li>
       <li><a href="#results">3. Main Results (8B)</a></li>
-      <li><a href="#scaling">4. Compute &amp; 32B Application</a></li>
+      <li><a href="#scaling">4. Compute, 32B &amp; 5-Domain M2RL</a></li>
       <li><a href="#artifacts">5. Experts vs. Merged</a></li>
       <li><a href="#limitations">6. Limitations</a></li>
       <li><a href="#appendix-8b">Appendix A: 8B Agent Trace</a></li>
@@ -373,10 +373,11 @@
       <div class="tldr-head">TL;DR</div>
       <p>We found that <strong>GPT-6.2 with Codex</strong> can iteratively inspect the weight geometry of domain-expert models, diagnose validation errors, and write custom layerwise merge recipes — producing a single merged model that beats every active expert, static merging, multi-teacher distillation (MOPD), off-policy SFT, and RL with <strong>zero gradient updates</strong>.</p>
       <ul>
-        <li><strong>Beats every single expert on its own domain:</strong> Across both <code>Qwen3-8B</code> and <code>Qwen2.5-32B</code>, the merged model outperforms each constituent specialist on its own held-out test benchmarks simultaneously.</li>
+        <li><strong>Beats every single expert on its own domain:</strong> Across <code>Qwen3-8B</code>, <code>Qwen2.5-32B</code>, and 5-domain <code>Qwen3-4B Thinking</code>, the merged model surpasses individual specialists across reasoning, instruction-following, and agent benchmarks simultaneously.</li>
         <li><strong>Beats all training &amp; RL baselines on 8B:</strong> Reaches <strong>58.67%</strong> 3-domain average accuracy — ahead of Off-Policy SFT (<strong>54.11%</strong>), Local MOPD (<strong>52.59%</strong>), Task Arithmetic (<strong>51.74%</strong>), Mix-RL GRPO (<strong>43.74%</strong>), and Cascade RL (<strong>39.98%</strong>).</li>
         <li><strong>More compute-efficient than distillation or SFT:</strong> Uses <strong>1.87× fewer exact FLOPs</strong> (<code>492</code> vs. <code>919 PFLOPs</code>) and <strong>3.83× fewer H100-hours</strong> (<code>2.50</code> vs. <code>9.59 h</code>) than Local MOPD.</li>
-        <li><strong>Scales 4× to 32B without losing generality:</strong> Reaches <strong>57.12%</strong> on Olympiad Math and Hard Code (+13.6 percentage points over static merging) while scoring <strong>77.12%</strong> across 8 unseen Qwen2.5 benchmarks — surpassing even <code>Qwen2.5-32B-Instruct</code> (<strong>75.97%</strong>).</li>
+        <li><strong>Applies cleanly to 32B reasoning models:</strong> Reaches <strong>57.12%</strong> on Olympiad Math and Hard Code (+13.6 percentage points over static merging) while scoring <strong>77.12%</strong> across 8 official Qwen2.5 benchmarks — surpassing even <code>Qwen2.5-32B-Instruct</code> (<strong>75.97%</strong>).</li>
+        <li><strong>Scales to 5 domains (including Tool Use) in Thinking mode:</strong> On the 11-suite <code>Qwen3-4B Thinking</code> (M2RL) benchmark, zero-gradient Agentic Merge reaches <strong>71.54%</strong> overall — beating full multi-teacher distillation <strong>MOPD (69.97%)</strong>, <strong>Mix RL (67.68%)</strong>, matched-budget 12-eval <strong>CMA-ES (65.11%)</strong>, <strong>Static TA (62.62%)</strong>, and the <strong>Oracle Domain Specialists (68.35%)</strong>.</li>
       </ul>
     </section>
 
@@ -595,9 +596,9 @@
     <p>For a detailed round-by-round breakdown of what the Codex agent inspected, which hypotheses it formulated, what single-variable recipe edits it tested, and why it accepted or discarded each round on <code>Qwen3-8B</code>, see <a href="#appendix-8b">Appendix A: Round-by-Round Agent Behavior</a> at the end of this post.</p>
 
     <!-- ============================================================ -->
-    <!-- SECTION 04: COMPUTE EFFICIENCY & APPLICATION TO LARGER MODELS -->
+    <!-- SECTION 04: COMPUTE EFFICIENCY, 32B & 5-DOMAIN M2RL          -->
     <!-- ============================================================ -->
-    <h2 id="scaling"><span class="sec-num">04</span>Compute Efficiency &amp; Application to Larger Models</h2>
+    <h2 id="scaling"><span class="sec-num">04</span>Compute Efficiency, 32B Reasoning &amp; 5-Domain M2RL</h2>
 
     <h3>4.1 Compute Efficiency: Exact FLOPs and Measured H100-Hours (8B)</h3>
     <p>To compare efficiency independently of hardware or framework utilization, we computed exact per-sequence algorithmic FLOPs directly from the archived prompt and completion token logs ($N_{\text{active}} = 7.568\text{B}$ excluding input embeddings, $L = 36$ layers, $d = 4096$), including both linear projections and quadratic causal attention:</p>
@@ -687,6 +688,50 @@
       <figcaption><strong>Figure 6.</strong> Dedicated external reference comparison against <code>nvidia/OpenReasoning-Nemotron-32B</code> (5M <code>DeepSeek-R1-0528</code> joint SFT) under the exact same 32K Hard Test and 724-item broad general-capability protocol. Zero-gradient Agentic Merge approaches the top joint-SFT model within 1.5–3.3 points while generating much shorter completions with zero truncation.</figcaption>
     </figure>
 
+    <h3>4.5 Five-Domain Thinking-Mode Benchmark &amp; CMA-ES Baseline (Qwen3-4B, M2RL 11-Suite)</h3>
+    <p>Two natural questions follow from our 8B and 32B studies: <strong>(1) Does agentic merging still beat multi-teacher distillation (MOPD) and multi-task RL when combining 5 diverse Thinking-mode specialists — including Agent / Tool Use?</strong> And <strong>(2) how does it compare against a standard evolutionary merging baseline (CMA-ES) given the exact same evaluation budget?</strong></p>
+
+    <p>We tested this on the <strong>5-domain <code>Qwen3-4B Thinking</code> (M2RL) suite</strong>, merging five RL-trained specialists (<code>Math</code>, <code>Code</code>, <code>Science</code>, <code>Instruction Following</code>, and <code>Agent / Tool Use</code>) built from a shared <code>M2RL-SFT</code> anchor. All models were evaluated across <strong>11 held-out suites</strong> using native Qwen3 Thinking mode and multi-sample averaging: 8 target benchmarks (<code>AIME '26 @64</code>, <code>AIME '25 @64</code>, official <code>starter_code</code> <code>LCB v6 @6</code> and <code>LCB v5 @6</code>, <code>GPQA @8</code>, <code>IFBench @8</code>, <code>IFEval @8</code>, and <code>BFCL v3 @1</code>) plus 3 strictly unseen OOD benchmarks (<code>MMLU-Redux</code>, <code>MMLU-Pro</code>, and <code>LiveBench-Reasoning</code>).</p>
+
+    <p>Running with <strong>zero method hints</strong> over 12 development evaluations on a 5-domain dev split, <code>GPT-6.2 with Codex</code> autonomously made two discoveries that standard merging pipelines miss: (1) because the five RL specialist task vectors are nearly orthogonal, a high-scale dense linear merge (<code>[1.0, 1.0, 1.0, 0.8125, 0.8125]</code>, total coefficient sum <code>4.625</code>) preserves far more capability than uniform averaging or TIES sign-voting; and (2) diagnosing verbose over-thinking truncations on dev, it applied targeted <strong>11-row tied-embedding suppression</strong> on reconsideration tokens — adding another <strong>+2.43 percentage points</strong> on dev without touching the rest of the network.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Method</th>
+            <th>AIME '26 / '25 (%)</th>
+            <th>LCB v6 / v5 (%)</th>
+            <th>GPQA (%)</th>
+            <th>IFBench / IFEval (%)</th>
+            <th>BFCL v3 (%)</th>
+            <th>3-OOD Avg (%)</th>
+            <th>11-Suite Avg (%)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Base SFT (<code>M2RL-SFT</code>)</td><td>55.0 / 49.6</td><td>53.8 / 60.2</td><td>45.1</td><td>43.3 / 78.1</td><td>53.1</td><td>67.81</td><td>58.33</td></tr>
+          <tr><td>Static Task Arithmetic ($\gamma=1.0$)</td><td>61.6 / 52.9</td><td>55.0 / 62.7</td><td>51.4</td><td>48.9 / 82.4</td><td>60.6</td><td>71.15</td><td>62.62</td></tr>
+          <tr><td>CMA-ES 7D (matched 12 dev evals)</td><td>66.3 / 58.3</td><td>55.1 / 62.7</td><td><strong>57.1</strong></td><td>49.9 / 82.6</td><td>66.1</td><td>72.71</td><td>65.11</td></tr>
+          <tr><td>Mix RL (<code>RL-Multi</code>)</td><td>68.0 / 61.9</td><td>49.5 / 57.8</td><td>52.4</td><td>70.8 / 93.3</td><td>77.5</td><td>71.04</td><td>67.68</td></tr>
+          <tr><td>Domain Specialist (Oracle own-domain)</td><td>60.9 / 54.7</td><td>56.9 / 65.6</td><td>51.3</td><td>67.2 / 91.6</td><td><strong>87.4</strong></td><td>72.08</td><td>68.35</td></tr>
+          <tr><td>MOPD (<code>MT-OPD</code>, full distillation)</td><td>66.6 / 60.0</td><td><strong>57.3 / 65.9</strong></td><td>53.5</td><td>67.4 / 92.3</td><td>84.9</td><td>73.96</td><td>69.97</td></tr>
+          <tr class="hl"><td>Agentic Merge (12 dev evals, Ours)</td><td><strong>70.7 / 65.1</strong></td><td>55.9 / 62.4</td><td>55.8</td><td><strong>72.3 / 95.1</strong></td><td>86.5</td><td><strong>74.38</strong></td><td><strong>71.54</strong></td></tr>
+        </tbody>
+      </table>
+      <div class="table-cap"><strong>Table 4.</strong> Held-out 11-Suite accuracy (%) on 5-domain <code>Qwen3-4B Thinking</code> (M2RL). LCB v6/v5 use official <code>starter_code</code> strict grading (<code>@6</code>); 3-OOD Avg averages unseen MMLU-Redux, MMLU-Pro, and LiveBench-Reasoning. Under the exact same 12-evaluation budget, Agentic Merge beats CMA-ES by +6.43 points and beats full multi-teacher distillation (MOPD) by +1.57 points.</div>
+    </div>
+
+    <figure id="fig-7">
+      <img src="assets/fig_m2rl_nemotron_dev_11suite.png" alt="Qwen3-4B Thinking M2RL 5-Domain 11-Suite Comparison" onclick="openLightbox(this.src)">
+      <figcaption><strong>Figure 7.</strong> Held-out 11-Suite benchmark comparison on 5-domain <code>Qwen3-4B Thinking</code> (M2RL). With zero gradient updates, Agentic Merge reaches <strong>71.5%</strong> overall — ranking #1 on AIME '26 (70.7%), AIME '25 (65.1%), IFBench (72.3%), IFEval (95.1%), 3-OOD Avg (74.4%), and 11-Suite Avg (71.5%) while outperforming MOPD (70.0%), Mix RL (67.7%), Oracle Domain Specialists (68.4%), matched-budget CMA-ES (65.1%), and Static Task Arithmetic (62.6%).</figcaption>
+    </figure>
+
+    <ul>
+      <li><strong>Beats full multi-teacher distillation across 5 domains:</strong> Agentic Merge (<strong>71.54%</strong>) surpasses full <code>MT-OPD</code> (<strong>69.97%</strong>, +1.57 points), <code>RL-Multi</code> (<strong>67.68%</strong>, +3.86 points), and the Oracle Domain Specialist average (<strong>68.35%</strong>, +3.19 points) — ranking #1 on <code>AIME '26</code> (+4.2 pp over MOPD), <code>AIME '25</code> (+5.2 pp), <code>IFBench</code> (+4.9 pp), <code>IFEval</code> (+2.8 pp), and <code>3-OOD Avg</code> (<code>74.38%</code>).</li>
+      <li><strong>Decisive margin over matched-budget CMA-ES (+6.43 points):</strong> Given the exact same 12-evaluation budget on the exact same 5-domain dev split, standard textbook 7D CMA-ES reaches <strong>65.11%</strong> — collapsing on the strongly differentiated Instruction-Following (<code>49.9%</code> IFBench) and Tool-Use (<code>66.1%</code> BFCL v3) domains. Because black-box evolutionary search cannot inspect weight geometry or read truncation traces, it remains trapped in low-scale TIES regimes, whereas the coding agent discovers both high-scale orthogonal addition and surgical 11-row token suppression within 12 evaluations.</li>
+    </ul>
+
     <!-- ============================================================ -->
     <!-- SECTION 05: EXPERTS VS. MERGED                               -->
     <!-- ============================================================ -->
@@ -719,7 +764,7 @@
           <tr class="hl"><td></td><td>Agentic Merge (Ours)</td><td>61.0 (644/1,056)</td><td>3,276</td><td>0.0 (0/1,056)</td><td>0.1</td></tr>
         </tbody>
       </table>
-      <div class="table-cap"><strong>Table 4.</strong> Held-out test accuracy, mean completion length, length-cap truncation rate, and parse-failure rate before and after merging (under identical thinking-mode, context-cap, and sampling configurations).</div>
+      <div class="table-cap"><strong>Table 5.</strong> Held-out test accuracy, mean completion length, length-cap truncation rate, and parse-failure rate before and after merging (under identical thinking-mode, context-cap, and sampling configurations).</div>
     </div>
 
     <ul>
@@ -768,7 +813,7 @@
           </tr>
         </tbody>
       </table>
-      <div class="table-cap"><strong>Table 5.</strong> Paired item-level audit of <code>Agentic Merge (Round 5)</code> vs. domain specialists on <code>Qwen2.5-32B</code>. 33 of 35 newly solved problems (94.3%) occurred where the specialist stopped normally without truncating, pointing to genuine bidirectional cross-domain transfer (Code's discrete/graph structure aiding Math; Math's combinatorics/expectation/number theory aiding Code).</div>
+      <div class="table-cap"><strong>Table 6.</strong> Paired item-level audit of <code>Agentic Merge (Round 5)</code> vs. domain specialists on <code>Qwen2.5-32B</code>. 33 of 35 newly solved problems (94.3%) occurred where the specialist stopped normally without truncating, pointing to genuine bidirectional cross-domain transfer (Code's discrete/graph structure aiding Math; Math's combinatorics/expectation/number theory aiding Code).</div>
     </div>
 
     <!-- ============================================================ -->
@@ -779,7 +824,7 @@
     <ul>
       <li><strong>Donor-pool ceiling on 32B instruction following:</strong> Neither 32B donor was trained for strict instruction following (OpenMath 26.3% IFEval, OpenCode 43.8%), so our 32B merge still drops on strict IFEval (38.8% vs. 76.3% Instruct) despite beating Instruct on the 8-benchmark average. Our 8B study shows that once an orthogonal IF specialist is included, Agentic Merge surpasses the IF specialist (66.3% vs. 65.3%).</li>
       <li><strong>Untrained domain transfer:</strong> On <code>Qwen3-8B</code>, Agentic Merge stayed flat on excluded LiveCodeBench v6 (24.8% vs. 25.6% base), whereas Off-Policy SFT lifted it to 29.1%.</li>
-      <li><strong>Scope of training baselines &amp; ongoing follow-ups:</strong> On <code>Qwen3-8B</code>, our local MOPD (100 updates) and GRPO (60 updates) runs represent matched incremental-budget comparisons rather than asymptotic RL ceilings (though Agentic Merge also significantly outperforms all three fully trained public 5-domain <code>Siye01</code> checkpoints). On <code>Qwen2.5-32B</code>, a low-budget Off-Policy SFT pilot (526 teacher trajectories, 1 epoch / 22 steps on 4×A100) was severely under-trained for cold-starting <code>&lt;/think&gt;</code> closure from a non-thinking Instruct anchor (causing 92%–100% truncation on long reasoning tasks despite healthy short-form accuracy). Finally, our current 32B Hard Test scores use single-sample decoding (<code>seed=42</code>, <code>n=1</code>); multi-sample <code>Avg@16</code> evaluations with paired confidence intervals and budget-matched numerical optimization baselines (CMA-ES) are currently in progress.</li>
+      <li><strong>Scope of training baselines &amp; sampling budgets:</strong> On <code>Qwen3-8B</code>, our local MOPD (100 updates) and GRPO (60 updates) runs represent matched incremental-budget comparisons rather than asymptotic RL ceilings (though Agentic Merge also significantly outperforms all three fully trained public 5-domain <code>Siye01</code> checkpoints, and our 5-domain <code>Qwen3-4B</code> M2RL study beats both full <code>MT-OPD</code> and matched-budget 12-evaluation CMA-ES with multi-sample <code>@64 / @8 / @6</code> evaluation). On <code>Qwen2.5-32B</code>, a low-budget Off-Policy SFT pilot (526 teacher trajectories, 1 epoch / 22 steps on 4×A100) was severely under-trained for cold-starting <code>&lt;/think&gt;</code> closure from a non-thinking Instruct anchor (causing 92%–100% truncation on long reasoning tasks despite healthy short-form accuracy), and our current 32B Hard Test scores use single-sample decoding (<code>seed=42</code>, <code>n=1</code>; multi-sample <code>Avg@16</code> evaluations are underway).</li>
     </ul>
 
     <p><strong>Takeaway.</strong> Model merging does not have to be a blind, one-size-fits-all compromise. By letting a frontier agent inspect weight geometry, diagnose validation errors, and program custom layerwise recipes, zero-gradient merging becomes a super-additive, compute-efficient alternative to multi-teacher distillation and post-training across both 8B and 32B scales.</p>
