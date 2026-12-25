@@ -393,10 +393,11 @@
 
     <p>In real-world LLM development, specialized expert models are rarely trained all at once in a single monolithic run. Different teams train math, coding, science, and instruction-following experts asynchronously — often on private datasets, with different recipes, or even from different parent checkpoints. Whenever a new specialist arrives, retraining a giant multi-domain model from scratch on millions of examples is expensive and often impossible.</p>
 
-    <p>This creates the <strong>post-training composition problem</strong>: given existing domain experts, how do we combine them into one strong generalist model? Today, two families of methods dominate, each with a clear drawback:</p>
+    <p>This creates the <strong>post-training composition problem</strong>: given existing domain experts, how do we combine them into one strong generalist model? Today, three families of methods dominate, each with a clear drawback:</p>
 
     <ul>
       <li><strong>Traditional static merging</strong> (<em>Uniform Averaging, Task Arithmetic, TIES, DARE</em>) is fast and requires zero gradient updates, but it is <strong>blind</strong>. It applies one hand-written formula uniformly across every layer and parameter — ignoring large norm imbalances between experts, layer-specific alignment patterns, and downstream failure modes like answer truncation or formatting clashes.</li>
+      <li><strong>Evolutionary &amp; black-box search</strong> (<em>CMA-ES, Evolutionary Model Merging</em>) tunes merge coefficients against validation scores without gradients, but it is <strong>semantics-blind and sample-hungry</strong>. Trapped inside a human-predefined parameter box with only a scalar reward, it cannot inspect weight geometry, read error logs to diagnose truncations or syntax clashes, or invent new structural operators within a small evaluation budget.</li>
       <li><strong>Multi-teacher training</strong> (<em>Multi-Teacher On-Policy Distillation / MOPD, Off-Policy SFT, Multi-Domain RL</em>) adapts to data, but burns substantial GPU compute on rollouts, teacher log-probabilities, and multi-GPU synchronization — and still suffers from cross-domain gradient interference or catastrophic forgetting.</li>
     </ul>
 
