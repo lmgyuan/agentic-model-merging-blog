@@ -382,8 +382,8 @@
     </section>
 
     <figure id="fig-1">
-      <img src="assets/fig1_hero_active_mean_comparison.png?v=4" alt="Held-Out Test Accuracy Across Standard Benchmarks on Qwen3-8B and Qwen2.5-32B" onclick="openLightbox(this.src)">
-      <figcaption><strong>Figure 1.</strong> Held-out test accuracy (%) across individual standard benchmarks at both scales, separating Target Domains (left of dotted line) from Untrained OOD (8B) and General Capabilities (32B) on the right. <em>Top (Qwen3-8B):</em> AIME 2025, AIME 2026, IFBench, IFEval, GPQA Diamond, plus untrained LiveCodeBench v6 — Agentic Merge (deep teal, zero gradients) surpasses or matches every specialist on all target domains and beats Cascade RL, Mix-RL (GRPO), static merges, Local MOPD, and Off-Policy SFT. <em>Bottom (Qwen2.5-32B):</em> AIME 2025, HMMT 2025, LiveCodeBench v5, plus general-capability benchmarks MMLU-Redux and LiveBench-Reasoning — Agentic Merge surpasses both 32B specialists and static merges across the board.</figcaption>
+      <img src="assets/fig_m2rl_nemotron_dev_11suite.png?v=5" alt="Qwen3-4B Thinking M2RL 5-Domain 11-Suite Comparison" onclick="openLightbox(this.src)">
+      <figcaption><strong>Figure 1.</strong> Held-out 11-Suite accuracy (%) on 5-domain <code>Qwen3-4B Thinking</code> (M2RL: Math, Code, Science, Instruction Following, and Agent / Tool Use, plus 3 strictly unseen OOD benchmarks). With zero gradient updates, <strong>Agentic Merge</strong> (deep teal) reaches <strong>71.5%</strong> overall — ranking #1 on AIME '26 (70.7%), AIME '25 (65.1%), IFBench (72.3%), IFEval (95.1%), 3-OOD Avg (74.4%), and 11-Suite Avg (71.5%) while outperforming full multi-teacher distillation MOPD (70.0%), Oracle Domain Specialists (68.4%), Mix RL (67.7%), matched-budget CMA-ES (65.1%), Static Task Arithmetic (62.6%), and Base SFT (58.3%).</figcaption>
     </figure>
 
     <!-- ============================================================ -->
@@ -722,13 +722,8 @@
       <div class="table-cap"><strong>Table 4.</strong> Held-out 11-Suite accuracy (%) on 5-domain <code>Qwen3-4B Thinking</code> (M2RL). LCB v6/v5 use official <code>starter_code</code> strict grading (<code>@6</code>); 3-OOD Avg averages unseen MMLU-Redux, MMLU-Pro, and LiveBench-Reasoning. Under the exact same 12-evaluation budget, Agentic Merge beats CMA-ES by +6.43 points and beats full multi-teacher distillation (MOPD) by +1.57 points.</div>
     </div>
 
-    <figure id="fig-7">
-      <img src="assets/fig_m2rl_nemotron_dev_11suite.png?v=5" alt="Qwen3-4B Thinking M2RL 5-Domain 11-Suite Comparison" onclick="openLightbox(this.src)">
-      <figcaption><strong>Figure 7.</strong> Held-out 11-Suite benchmark comparison on 5-domain <code>Qwen3-4B Thinking</code> (M2RL). With zero gradient updates, Agentic Merge reaches <strong>71.5%</strong> overall — ranking #1 on AIME '26 (70.7%), AIME '25 (65.1%), IFBench (72.3%), IFEval (95.1%), 3-OOD Avg (74.4%), and 11-Suite Avg (71.5%) while outperforming MOPD (70.0%), Mix RL (67.7%), Oracle Domain Specialists (68.4%), matched-budget CMA-ES (65.1%), and Static Task Arithmetic (62.6%).</figcaption>
-    </figure>
-
     <ul>
-      <li><strong>Beats full multi-teacher distillation across 5 domains:</strong> Agentic Merge (<strong>71.54%</strong>) surpasses full <code>MT-OPD</code> (<strong>69.97%</strong>, +1.57 points), <code>RL-Multi</code> (<strong>67.68%</strong>, +3.86 points), and the Oracle Domain Specialist average (<strong>68.35%</strong>, +3.19 points) — ranking #1 on <code>AIME '26</code> (+4.2 pp over MOPD), <code>AIME '25</code> (+5.2 pp), <code>IFBench</code> (+4.9 pp), <code>IFEval</code> (+2.8 pp), and <code>3-OOD Avg</code> (<code>74.38%</code>).</li>
+      <li><strong>Beats full multi-teacher distillation across 5 domains (Figure 1 &amp; Table 4):</strong> Agentic Merge (<strong>71.54%</strong>) surpasses full <code>MT-OPD</code> (<strong>69.97%</strong>, +1.57 points), <code>RL-Multi</code> (<strong>67.68%</strong>, +3.86 points), and the Oracle Domain Specialist average (<strong>68.35%</strong>, +3.19 points) — ranking #1 on <code>AIME '26</code> (+4.2 pp over MOPD), <code>AIME '25</code> (+5.2 pp), <code>IFBench</code> (+4.9 pp), <code>IFEval</code> (+2.8 pp), and <code>3-OOD Avg</code> (<code>74.38%</code>).</li>
       <li><strong>Decisive margin over matched-budget CMA-ES (+6.43 points):</strong> Given the exact same 12-evaluation budget on the exact same 5-domain dev split, standard textbook 7D CMA-ES reaches <strong>65.11%</strong> — collapsing on the strongly differentiated Instruction-Following (<code>49.9%</code> IFBench) and Tool-Use (<code>66.1%</code> BFCL v3) domains. Because black-box evolutionary search cannot inspect weight geometry or read truncation traces, it remains trapped in low-scale TIES regimes, whereas the coding agent discovers both high-scale orthogonal addition and surgical 11-row token suppression within 12 evaluations.</li>
     </ul>
 
