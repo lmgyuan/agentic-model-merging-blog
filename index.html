@@ -362,7 +362,8 @@
       <li><a href="#results">3. Main Results</a></li>
       <li><a href="#compute">4. Compute &amp; CMA-ES</a></li>
       <li><a href="#experts-vs-merged">5. Experts vs. Merged</a></li>
-      <li><a href="#limitations">6. Limitations</a></li>
+      <li><a href="#continual-learning">6. Continual Learning</a></li>
+      <li><a href="#limitations">7. Limitations</a></li>
       <li><a href="#appendix-trace">Appendix A: Round Trace</a></li>
     </ul>
   </aside>
@@ -701,9 +702,29 @@ Write a deterministic, standalone CPU script at `.../round_01/round_01_merge.py`
     </ul>
 
     <!-- ============================================================ -->
-    <!-- SECTION 06: LIMITATIONS & TAKEAWAY                           -->
+    <!-- SECTION 06: DISCUSSION — CONTINUAL LEARNING                  -->
     <!-- ============================================================ -->
-    <h2 id="limitations"><span class="sec-num">06</span>Limitations &amp; Takeaway</h2>
+    <h2 id="continual-learning"><span class="sec-num">06</span>Discussion: Implications for Continual Learning</h2>
+
+    <p>Beyond combining parallel domain experts trained from a single release, our results point directly to a broader problem in post-training: <strong>continual learning without catastrophic forgetting</strong>. In practice, deployed models must repeatedly absorb new knowledge, coding workflows, or tool-use environments—such as mid-training on private enterprise documentation or RL post-training on a new agent benchmark like <code>SWE-Bench</code>—without degrading previously mastered capabilities such as instruction following, general reasoning, or multi-turn customer-service tool use (e.g., <code>&tau;&sup2;-bench</code>).</p>
+
+    <p>A prominent gradient-based solution to this problem is <strong>On-Policy Distillation (OPD)</strong>. In <a href="https://thinkingmachines.ai/blog/on-policy-distillation/" target="_blank" rel="noopener">Thinking Machines Lab's OPD study</a>, mid-training <code>Qwen3-8B</code> on internal company documents lifted internal knowledge QA from <code>18%</code> to <code>43%</code> (100% internal docs) or <code>36%</code> (70% internal docs), but severely degraded instruction following from <code>85%</code> down to <code>45%</code> and <code>79%</code>, respectively. Running a subsequent OPD stage with the original pre-adaptation model as teacher—without replaying any internal documents—recovered instruction following to <code>83%</code> while simultaneously nudging internal QA from <code>36%</code> to <code>41%</code>. The same paradigm extends naturally to <em>agentic continual learning</em>: after RL training an agent on <code>SWE-Bench</code>, one can run OPD against the pre-update checkpoint on <code>&tau;&sup2;-bench</code> prompts to restore prior tool-use competence while preserving coding gains.</p>
+
+    <p>Structurally, however, <strong>continual capability retention is a special case of the post-training composition problem studied here</strong>: rather than merging five parallel domain specialists, continual learning composes a pre-update generalist (&theta;<sub>old</sub>) with a newly adapted checkpoint (&theta;<sub>new</sub>) or a sequence of modular skill deltas (&Delta;<sub>t</sub> = &theta;<sub>t</sub> &minus; &theta;<sub>t&minus;1</sub>). Because Agentic Model Merging outperformed full multi-teacher OPD (<code>71.54%</code> vs. <code>69.97%</code>) at less than a quarter of the GPU budget, it offers four structural advantages as a continual-learning primitive:</p>
+
+    <ul>
+      <li><strong>Zero gradient updates and no online distillation loop:</strong> Even when OPD avoids replaying the newly learned dataset, every capability update still requires hosting live student and teacher models, generating on-policy rollouts, computing token-level reverse KL, and running gradient updates. Agentic Merging operates entirely in CPU weight space (<code>~30 s</code> per candidate) guided only by a compact regression validation split—requiring <code>95.5</code> vs. <code>408.8</code> H100-hours against MOPD in our 5-domain benchmark, with zero backward passes.</li>
+      <li><strong>Exploiting near-orthogonality of post-training updates:</strong> Our weight-geometry audit showed that distinct RL updates from a shared anchor lie in nearly orthogonal subspaces (<code>|cos| &lt; 0.025</code>). Naive linear interpolation between &theta;<sub>old</sub> and &theta;<sub>new</sub> unnecessarily dilutes both old and new skills, whereas an agent that measures actual delta norms and layerwise overlap can retain near-full strength of both the pre-update generalist and the newly acquired skill without cross-domain gradient interference.</li>
+      <li><strong>Diagnostic repair of behavioral regressions, not just factual recall:</strong> Catastrophic forgetting in modern thinking models is frequently <em>behavioral</em>—new RL or mid-training can distort thinking length, trigger repetitive reconsideration loops, or break formatting and tool-calling conventions. Because an agentic merger reads rollout failure traces directly, it can pinpoint and repair specific behavioral regressions (as demonstrated by our agent's 11-token, <code>0.0007%</code> embedding edit) rather than trading off old and new capabilities through a single global scalar.</li>
+      <li><strong>Modular, privacy-preserving, and reversible updates:</strong> Each new capability—whether trained on confidential internal documents or a specialized agent environment like <code>SWE-Bench</code>—can be trained in isolation and consolidated afterward solely as a weight delta, without co-training across all historical datasets. Because every source checkpoint remains immutable, any unexpected regression in production can be rolled back cleanly.</li>
+    </ul>
+
+    <p><strong>Open direction &amp; hybrid synergy with OPD:</strong> We have not yet evaluated Agentic Merging on a dedicated sequential continual-learning benchmark (such as sequential <code>SWE-Bench</code> RL followed by <code>&tau;&sup2;-bench</code> retention, or internal-document mid-training followed by instruction-following recovery). Comparing zero-gradient Agentic Merging directly against OPD—and testing a <strong>hybrid workflow</strong> that reserves lightweight OPD for strongly colliding distribution shifts while using Agentic Merging as the fast outer consolidation step across releases—is a natural next step toward scalable continual learning.</p>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 07: LIMITATIONS & TAKEAWAY                           -->
+    <!-- ============================================================ -->
+    <h2 id="limitations"><span class="sec-num">07</span>Limitations &amp; Takeaway</h2>
 
     <p>Four limitations should be noted:</p>
 
