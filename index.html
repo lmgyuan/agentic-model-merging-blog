@@ -681,7 +681,7 @@ Write a deterministic, standalone CPU script at `.../round_01/round_01_merge.py`
     <p>The loop runs inside a persistent Codex session (with plateau early stopping: stop after at least 10 rounds if 5 consecutive rounds fail to improve dev accuracy by at least <code>0.5%</code>, which terminated cleanly at <strong>Round 12</strong> with <strong>Round 11</strong> locked as the winner). In each round, the agent inspects source safetensors and prior validation predictions inside a sandbox, writes a deterministic standalone CPU script <code>round_XX_merge.py</code>, and hands it to the controller for static AST/anti-contamination verification, FP32 CPU merging, and native Thinking-mode evaluation:</p>
 
     <figure id="fig-loop" style="margin: 1.5rem 0 1.75rem;">
-      <svg viewBox="0 0 920 338" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="12-Round Zero-Hint Agentic Model Merging Workflow with GPT-6.3 and Codex" style="width:100%; height:auto; display:block; background:#ffffff; border:1px solid #e5e0d8; border-radius:10px; box-shadow:0 2px 12px rgba(24,24,27,0.04);">
+      <svg viewBox="0 0 880 262" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="12-Round Agentic Model Merging Workflow with GPT-6.3 and Codex" style="width:100%; height:auto; display:block; background:#ffffff; border:1px solid #e5e0d8; border-radius:10px; box-shadow:0 2px 12px rgba(24,24,27,0.04);">
         <defs>
           <marker id="arr-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
             <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#64748b"/>
@@ -694,95 +694,72 @@ Write a deterministic, standalone CPU script at `.../round_01/round_01_merge.py`
           </marker>
         </defs>
 
-        <!-- LEFT COLUMN: SANDBOXED INPUTS -->
-        <text x="106" y="30" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" font-weight="700" letter-spacing="0.08em" fill="#64748b">SANDBOXED INPUTS</text>
+        <!-- LEFT COLUMN: INPUTS -->
+        <text x="100" y="34" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" font-weight="700" letter-spacing="0.08em" fill="#64748b">INPUTS</text>
 
-        <!-- Input 1 -->
-        <rect x="20" y="42" width="172" height="66" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
-        <text x="106" y="64" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="#18181b">Source Checkpoints</text>
-        <text x="106" y="81" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#475569">Base, SFT, 5 RL Experts</text>
-        <text x="106" y="96" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.8" fill="#64748b">Read-only safetensors</text>
+        <rect x="20" y="48" width="160" height="50" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+        <text x="100" y="70" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="#18181b">Source Checkpoints</text>
+        <text x="100" y="87" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" fill="#64748b">Base, SFT, 5 RL Experts</text>
 
-        <!-- Input 2 -->
-        <rect x="20" y="122" width="172" height="66" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
-        <text x="106" y="144" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="#18181b">Input Prompt</text>
-        <text x="106" y="161" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.8" fill="#475569">Goal + prior results only</text>
-        <text x="106" y="176" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.8" fill="#64748b">Free Python merge code</text>
+        <rect x="20" y="108" width="160" height="50" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+        <text x="100" y="130" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="#18181b">Input Prompt</text>
+        <text x="100" y="147" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" fill="#64748b">Goal &amp; prior scores</text>
 
-        <!-- Input 3 -->
-        <rect x="20" y="202" width="172" height="66" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
-        <text x="106" y="224" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="#18181b">Nemotron 5-Domain Dev</text>
-        <text x="106" y="241" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.8" fill="#475569">2,500 items (500/domain)</text>
-        <text x="106" y="256" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.8" fill="#64748b">Test &amp; OOD OS-masked</text>
+        <rect x="20" y="168" width="160" height="50" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+        <text x="100" y="190" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="#18181b">Dev Split</text>
+        <text x="100" y="207" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" fill="#64748b">5-domain Nemotron dev</text>
 
-        <!-- Connectors -->
-        <path d="M 192 75 L 208 75 L 208 235 L 192 235" fill="none" stroke="#94a3b8" stroke-width="1.4"/>
-        <line x1="192" y1="155" x2="208" y2="155" stroke="#94a3b8" stroke-width="1.4"/>
+        <!-- Input connectors -->
+        <path d="M 180 73 L 196 73 L 196 193 L 180 193" fill="none" stroke="#94a3b8" stroke-width="1.3"/>
+        <line x1="180" y1="133" x2="196" y2="133" stroke="#94a3b8" stroke-width="1.3"/>
 
         <!-- CENTER: ITERATIVE LOOP -->
-        <rect x="224" y="24" width="498" height="292" rx="12" fill="#fcfbf9" stroke="#0f766e" stroke-width="1.5" stroke-dasharray="6 4"/>
-        <rect x="318" y="13" width="310" height="22" rx="11" fill="#0f766e"/>
-        <text x="473" y="28" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.8" font-weight="700" letter-spacing="0.05em" fill="#ffffff">ITERATIVE MERGE LOOP · ROUNDS r = 1 … 12</text>
+        <rect x="212" y="26" width="474" height="218" rx="12" fill="#fcfbf9" stroke="#0f766e" stroke-width="1.4" stroke-dasharray="6 4"/>
+        <rect x="339" y="15" width="220" height="22" rx="11" fill="#0f766e"/>
+        <text x="449" y="30" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.8" font-weight="700" letter-spacing="0.05em" fill="#ffffff">ITERATIVE LOOP · ROUNDS 1–12</text>
 
-        <line x1="208" y1="131" x2="238" y2="131" stroke="#64748b" stroke-width="1.6" marker-end="url(#arr-slate)"/>
+        <line x1="196" y1="115" x2="226" y2="115" stroke="#64748b" stroke-width="1.5" marker-end="url(#arr-slate)"/>
 
-        <!-- STEP 1: CODEX AGENT -->
-        <rect x="242" y="54" width="146" height="156" rx="9" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.8"/>
-        <rect x="252" y="64" width="126" height="18" rx="4" fill="#ccfbf1"/>
-        <text x="315" y="76.5" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700" fill="#0f766e">STEP 1 · AGENT</text>
-        <text x="315" y="101" text-anchor="middle" font-family="Inter, sans-serif" font-size="12.5" font-weight="700" fill="#042f2e">GPT-6.3 + Codex</text>
-        <line x1="256" y1="111" x2="374" y2="111" stroke="#99f6e4" stroke-width="1"/>
-        <text x="256" y="129" font-family="Inter, sans-serif" font-size="10" fill="#1e293b">• Inspect weights &amp; ΔW<tspan dy="2" font-size="7.5">i</tspan></text>
-        <text x="256" y="147" font-family="Inter, sans-serif" font-size="10" fill="#1e293b">• Audit dev error traces</text>
-        <text x="256" y="165" font-family="Inter, sans-serif" font-size="10" fill="#1e293b">• Write standalone</text>
-        <text x="263" y="180" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="600" fill="#0f766e">round_XX_merge.py</text>
-        <text x="315" y="199" text-anchor="middle" font-family="Inter, sans-serif" font-size="8.8" fill="#64748b">(OS sandbox · offline)</text>
+        <!-- STEP 1: AGENT -->
+        <rect x="230" y="60" width="136" height="110" rx="9" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.7"/>
+        <text x="298" y="84" text-anchor="middle" font-family="Inter, sans-serif" font-size="12.5" font-weight="700" fill="#042f2e">1. Coding Agent</text>
+        <text x="298" y="101" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="600" fill="#0f766e">GPT-6.3 + Codex</text>
+        <text x="298" y="126" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.2" fill="#334155">Inspects weights &amp; errors</text>
+        <text x="298" y="144" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.2" fill="#334155">Writes merge script</text>
 
         <!-- Arrow 1 -> 2 -->
-        <line x1="388" y1="131" x2="408" y2="131" stroke="#0f766e" stroke-width="1.8" marker-end="url(#arr-teal)"/>
+        <line x1="366" y1="115" x2="384" y2="115" stroke="#0f766e" stroke-width="1.6" marker-end="url(#arr-teal)"/>
 
-        <!-- STEP 2: CPU MERGE -->
-        <rect x="412" y="54" width="142" height="156" rx="9" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3"/>
-        <rect x="422" y="64" width="122" height="18" rx="4" fill="#eff6ff"/>
-        <text x="483" y="76.5" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700" fill="#1d4ed8">STEP 2 · MERGE</text>
-        <text x="483" y="101" text-anchor="middle" font-family="Inter, sans-serif" font-size="12.5" font-weight="700" fill="#18181b">Audit &amp; CPU Merge</text>
-        <line x1="426" y1="111" x2="540" y2="111" stroke="#e2e8f0" stroke-width="1"/>
-        <text x="426" y="130" font-family="Inter, sans-serif" font-size="10" fill="#334155">• AST &amp; leakage audit</text>
-        <text x="426" y="148" font-family="Inter, sans-serif" font-size="10" fill="#334155">• Zero gradient updates</text>
-        <text x="426" y="166" font-family="Inter, sans-serif" font-size="10" fill="#334155">• FP32 merge → BF16</text>
-        <text x="426" y="184" font-family="Inter, sans-serif" font-size="10" fill="#334155">• Stage candidate ckpt</text>
+        <!-- STEP 2: MERGE -->
+        <rect x="388" y="60" width="124" height="110" rx="9" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3"/>
+        <text x="450" y="88" text-anchor="middle" font-family="Inter, sans-serif" font-size="12.5" font-weight="700" fill="#18181b">2. CPU Merge</text>
+        <text x="450" y="118" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.2" fill="#334155">Audits &amp; runs script</text>
+        <text x="450" y="137" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.2" fill="#334155">Builds candidate model</text>
 
         <!-- Arrow 2 -> 3 -->
-        <line x1="554" y1="131" x2="574" y2="131" stroke="#64748b" stroke-width="1.8" marker-end="url(#arr-slate)"/>
+        <line x1="512" y1="115" x2="530" y2="115" stroke="#64748b" stroke-width="1.6" marker-end="url(#arr-slate)"/>
 
-        <!-- STEP 3: VALIDATION EVAL -->
-        <rect x="578" y="54" width="128" height="156" rx="9" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3"/>
-        <rect x="588" y="64" width="108" height="18" rx="4" fill="#f1f5f9"/>
-        <text x="642" y="76.5" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700" fill="#475569">STEP 3 · EVAL</text>
-        <text x="642" y="101" text-anchor="middle" font-family="Inter, sans-serif" font-size="12.5" font-weight="700" fill="#18181b">Dev Eval (vLLM)</text>
-        <line x1="590" y1="111" x2="694" y2="111" stroke="#e2e8f0" stroke-width="1"/>
-        <text x="590" y="130" font-family="Inter, sans-serif" font-size="10" fill="#334155">• Thinking mode (16K)</text>
-        <text x="590" y="148" font-family="Inter, sans-serif" font-size="10" fill="#334155">• 5-domain Avg@3</text>
-        <text x="590" y="166" font-family="Inter, sans-serif" font-size="10" fill="#334155">• Truncation rates</text>
-        <text x="590" y="184" font-family="Inter, sans-serif" font-size="10" fill="#334155">• Raw dev rollouts</text>
+        <!-- STEP 3: EVAL -->
+        <rect x="534" y="60" width="134" height="110" rx="9" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3"/>
+        <text x="601" y="88" text-anchor="middle" font-family="Inter, sans-serif" font-size="12.5" font-weight="700" fill="#18181b">3. Dev Evaluation</text>
+        <text x="601" y="118" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.2" fill="#334155">Scores on 5 domains</text>
+        <text x="601" y="137" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.2" fill="#334155">Saves error rollouts</text>
 
-        <!-- FEEDBACK LOOP ARROW -->
-        <path d="M 642 210 L 642 268 Q 642 278 632 278 L 325 278 Q 315 278 315 268 L 315 215" fill="none" stroke="#b45309" stroke-width="1.8" marker-end="url(#arr-amber)"/>
-        <rect x="330" y="263" width="296" height="28" rx="14" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.1"/>
-        <text x="478" y="281" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.2" font-weight="600" fill="#92400e">Feedback → Round r+1: scores, rollouts &amp; session memory</text>
+        <!-- FEEDBACK ARROW -->
+        <path d="M 601 170 L 601 206 Q 601 215 592 215 L 307 215 Q 298 215 298 206 L 298 175" fill="none" stroke="#b45309" stroke-width="1.6" marker-end="url(#arr-amber)"/>
+        <rect x="345" y="202" width="208" height="24" rx="12" fill="#fffbeb" stroke="#fcd34d" stroke-width="1"/>
+        <text x="449" y="218" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.2" font-weight="600" fill="#92400e">Scores &amp; error rollouts → next round</text>
 
         <!-- Arrow Loop -> FINAL -->
-        <line x1="722" y1="131" x2="752" y2="131" stroke="#0f766e" stroke-width="1.8" marker-end="url(#arr-teal)"/>
+        <line x1="686" y1="115" x2="714" y2="115" stroke="#0f766e" stroke-width="1.7" marker-end="url(#arr-teal)"/>
 
-        <!-- RIGHT COLUMN: FINAL OUTPUT -->
-        <rect x="756" y="54" width="146" height="156" rx="9" fill="#0f766e" stroke="#042f2e" stroke-width="1.4"/>
-        <rect x="766" y="64" width="126" height="18" rx="4" fill="rgba(255,255,255,0.16)"/>
-        <text x="829" y="76.5" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700" fill="#ccfbf1">LOCKED WINNER</text>
-        <text x="829" y="101" text-anchor="middle" font-family="Inter, sans-serif" font-size="12.5" font-weight="700" fill="#ffffff">Round 11 Model</text>
-        <line x1="770" y1="111" x2="888" y2="111" stroke="rgba(255,255,255,0.22)" stroke-width="1"/>
-        <text x="829" y="154" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" fill="#f0fdfa">Best dev (67.2%)</text>
+        <!-- RIGHT COLUMN: FINAL MODEL -->
+        <rect x="718" y="72" width="144" height="86" rx="9" fill="#0f766e" stroke="#042f2e" stroke-width="1.3"/>
+        <text x="790" y="99" text-anchor="middle" font-family="Inter, sans-serif" font-size="12.5" font-weight="700" fill="#ffffff">Best Merged Model</text>
+        <line x1="734" y1="110" x2="846" y2="110" stroke="rgba(255,255,255,0.25)" stroke-width="1"/>
+        <text x="790" y="132" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" fill="#f0fdfa">Round 11 (67.2% dev)</text>
       </svg>
-      <figcaption><strong>Workflow of the 12-round zero-hint agentic merge loop.</strong> Inside an offline OS-isolated sandbox, <code>GPT-6.3 + Codex</code> continues a persistent session across rounds: inspecting source checkpoints and validation predictions, writing a standalone CPU FP32 merge script, and evaluating each candidate on the 5-domain Nemotron dev split in native Thinking mode until plateau early stopping locks the best validation round (Round 11) for blind 11-Suite testing.</figcaption>
+      <figcaption><strong>Workflow of the 12-round agentic merge loop.</strong> Inside an isolated sandbox with no internet access, <code>GPT-6.3 + Codex</code> inspects weights and prior dev rollouts, writes a standalone CPU merge script, and evaluates each candidate on the 5-domain Nemotron dev split until selecting the highest-scoring round (Round 11).</figcaption>
     </figure>
 
     <p>Every candidate checkpoint is materialized on CPU in FP32 (and cast back to BF16) with <strong>zero gradient updates</strong>. Notably, we found that without explicitly instructing it to do so, the agent spontaneously edits targeted weights directly using knowledge learned from iterating on merged checkpoints and comparing experts — in the spirit of <a href="https://rikiyat.github.io/blog/weight-space-programming/" target="_blank" rel="noopener">Weight-Space Programming</a> (Takehi et al., 2026) — selectively editing 11 transition-token rows in <code>model.embed_tokens.weight</code> alongside its global task-vector scales.</p>
@@ -791,11 +768,11 @@ Write a deterministic, standalone CPU script at `.../round_01/round_01_merge.py`
     <p>We evaluate all merging, search, and training paradigms on the <strong>5-domain <code>Qwen3-4B Thinking</code> (M2RL) suite</strong>: a shared SFT checkpoint (<code>M2RL-SFT</code>, trained from <code>Qwen3-4B</code>) and five single-domain RL specialists trained for <strong>Math</strong>, <strong>Code</strong>, <strong>Science</strong>, <strong>Instruction Following (IF)</strong>, and <strong>Agent / Tool Use</strong>. All evaluations use native Qwen3 Thinking mode (<code>enable_thinking=True</code>, <code>temperature=0.6</code>, <code>top_p=0.95</code>, <code>top_k=20</code>) with deterministic seeds and identical graders:</p>
 
     <ul>
-      <li><strong>Disjoint 5-domain development split (used for search):</strong> <code>2,500</code> frozen prompts (<code>500</code> per domain: Math, Code, Science, IF, Agent) built from <a href="https://huggingface.co/datasets/nvidia/Nemotron-3-Nano-RL-Training-Blend" target="_blank" rel="noopener">Nemotron post-training data</a> (<code>nvidia/Nemotron-3-Nano-RL-Training-Blend</code>), evaluated at <code>n=3</code> draws/item (<code>7,500</code> samples/round, 16,384-token cap). Strictly disjoint from every held-out test and OOD benchmark.</li>
-      <li><strong>Held-out 8-benchmark target test suite (32,768-token cap):</strong> <strong>Math</strong> (<code>AIME '26 @64</code>, <code>AIME '25 @64</code>), <strong>Code</strong> (official <code>starter_code</code> <code>LiveCodeBench v6 @6</code> and <code>LiveCodeBench v5 @6</code>), <strong>Science</strong> (<code>GPQA Diamond @8</code>), <strong>Instruction Following</strong> (<code>IFBench @8</code>, <code>IFEval @8</code>), and <strong>Agent / Tool Use</strong> (<code>BFCL v3 @1</code>).</li>
-      <li><strong>Strictly unseen 3-benchmark OOD suite (32,768-token cap):</strong> <code>MMLU-Redux</code>, <code>MMLU-Pro</code>, and <code>LiveBench-Reasoning</code> (<code>4</code> draws/item each) — none of which appear in the 5-domain dev split or specialist RL objectives.</li>
-      <li><strong>OS-level sandbox &amp; anti-contamination boundary:</strong> Rather than constraining the agent to a fixed allowlist of merging operators, we enforce strict Linux <code>unshare</code> mount-namespace isolation (Shadow-Mask): the agent has <strong>no internet access</strong> and can see only the read-only source checkpoints, the dev split, and its own dev rollouts. All held-out test/OOD benchmarks, multi-task baseline checkpoints (<code>MT-OPD</code>, <code>RL-Multi</code>), controller logs, and git history are masked out at the OS level, and every generated merge script passes static AST and anti-contamination checks before execution.</li>
-      <li><strong>Baselines:</strong> (1) <em>Base SFT</em> (<code>M2RL-SFT</code> checkpoint); (2) <em>Domain Specialist</em> (each single-domain RL specialist evaluated on its own domain, plus the highest single-specialist score on 3-OOD); (3) <em>Static Task Arithmetic</em> ($\gamma=1.0$, equal weights $0.2$ per expert); (4) <em>CMA-ES 7D</em> (standard evolutionary model merging optimizing 5 expert weights, global scale $\gamma$, and TIES density under the <strong>exact same budget of 12 dev evaluations</strong> on the exact same dev split); (5) <em>Mix RL</em> (<code>M2RL-RL_Multi</code>, joint multi-domain RL across all 5 domains); and (6) <em>MOPD</em> (<code>M2RL-MT_OPD</code>, full multi-teacher on-policy distillation from all 5 RL specialists).</li>
+      <li><strong>Nemotron 5-domain development split (used for search):</strong> <code>2,500</code> frozen prompts (<code>500</code> per domain: Math, Code, Science, IF, Agent) built from <a href="https://huggingface.co/datasets/nvidia/Nemotron-3-Nano-RL-Training-Blend" target="_blank" rel="noopener">Nemotron post-training data</a> (<code>nvidia/Nemotron-3-Nano-RL-Training-Blend</code>), evaluated at <code>n=3</code> draws/item (<code>7,500</code> samples/round, 16,384-token cap).</li>
+      <li><strong>8 Held-out Benchmarks:</strong> <strong>Math</strong> (<code>AIME '26 @64</code>, <code>AIME '25 @64</code>), <strong>Code</strong> (<code>LiveCodeBench v6 @6</code> and <code>LiveCodeBench v5 @6</code>), <strong>Science</strong> (<code>GPQA Diamond @8</code>), <strong>Instruction Following</strong> (<code>IFBench @8</code>, <code>IFEval @8</code>), and <strong>Agent / Tool Use</strong> (<code>BFCL v3 @1</code>).</li>
+      <li><strong>Strictly unseen 3-benchmark OOD suite:</strong> <code>MMLU-Redux</code>, <code>MMLU-Pro</code>, and <code>LiveBench-Reasoning</code> (<code>4</code> draws/item each) — none of which appear in the 5-domain dev split or specialist RL objectives.</li>
+      <li><strong>Sandbox &amp; isolation:</strong> Without internet access, the agent runs inside an OS-isolated sandbox with read-only access only to the source checkpoints, dev split, and its own dev rollouts. All held-out test/OOD benchmarks, multi-task baselines (<code>MT-OPD</code>, <code>RL-Multi</code>), logs, and git history are masked out, and each generated script is statically verified before execution.</li>
+      <li><strong>Baselines:</strong> (1) <em>Base SFT</em> (<code>M2RL-SFT</code> checkpoint); (2) <em>Domain Specialist</em> (each single-domain RL specialist evaluated on its own domain, plus the highest single-specialist score on 3-OOD); (3) <em>Static Task Arithmetic</em> ($\gamma=1.0$, equal weights $0.2$ per expert); (4) <em>CMA-ES 7D</em> (<a href="https://arxiv.org/abs/2403.13187" target="_blank" rel="noopener">Akiba et al., 2024</a>; optimizing 5 expert weights, global scale $\gamma$, and TIES density in the same 12 turns); (5) <em>Mix RL</em> (<code>M2RL-RL_Multi</code>, joint multi-domain RL across all 5 domains); and (6) <em>MOPD</em> (<code>M2RL-MT_OPD</code>, full multi-teacher on-policy distillation from all 5 RL specialists).</li>
     </ul>
 
     <!-- ============================================================ -->
@@ -823,16 +800,16 @@ Write a deterministic, standalone CPU script at `.../round_01/round_01_merge.py`
           </tr>
         </thead>
         <tbody>
-          <tr><td>Base SFT (<code>M2RL-SFT</code>)</td><td>55.00</td><td>49.58</td><td>53.81</td><td>60.18</td><td>45.08</td><td>43.33</td><td>78.10</td><td>53.06</td><td>67.81</td><td>58.33</td></tr>
-          <tr><td>Static Task Arithmetic ($\gamma=1.0$)</td><td>61.56</td><td>52.92</td><td>54.95</td><td>62.67</td><td>51.39</td><td>48.92</td><td>82.44</td><td>60.56</td><td>71.15</td><td>62.62</td></tr>
-          <tr><td>CMA-ES 7D (matched 12 dev evals)</td><td>66.25</td><td>58.33</td><td>55.14</td><td>62.67</td><td><strong>57.13</strong></td><td>49.88</td><td>82.62</td><td>66.05</td><td>72.71</td><td>65.11</td></tr>
-          <tr><td>Mix RL (<code>M2RL-RL_Multi</code>)</td><td>68.02</td><td>61.93</td><td>49.52</td><td>57.78</td><td>52.40</td><td>70.83</td><td>93.32</td><td>77.50</td><td>71.04</td><td>67.68</td></tr>
+          <tr><td>Base SFT</td><td>55.00</td><td>49.58</td><td>53.81</td><td>60.18</td><td>45.08</td><td>43.33</td><td>78.10</td><td>53.06</td><td>67.81</td><td>58.33</td></tr>
+          <tr><td>Static Task Arithmetic</td><td>61.56</td><td>52.92</td><td>54.95</td><td>62.67</td><td>51.39</td><td>48.92</td><td>82.44</td><td>60.56</td><td>71.15</td><td>62.62</td></tr>
+          <tr><td>CMA-ES 7D</td><td>66.25</td><td>58.33</td><td>55.14</td><td>62.67</td><td><strong>57.13</strong></td><td>49.88</td><td>82.62</td><td>66.05</td><td>72.71</td><td>65.11</td></tr>
+          <tr><td>Mix RL</td><td>68.02</td><td>61.93</td><td>49.52</td><td>57.78</td><td>52.40</td><td>70.83</td><td>93.32</td><td>77.50</td><td>71.04</td><td>67.68</td></tr>
           <tr><td>Domain Specialist<sup>†</sup></td><td>60.94</td><td>54.74</td><td>56.86</td><td>65.57</td><td>51.33</td><td>67.21</td><td>91.57</td><td><strong>87.42</strong></td><td>72.08</td><td>68.35</td></tr>
-          <tr><td>MOPD (<code>M2RL-MT_OPD</code>)</td><td>66.56</td><td>59.95</td><td><strong>57.33</strong></td><td><strong>65.87</strong></td><td>53.54</td><td>67.42</td><td>92.26</td><td>84.92</td><td>73.96</td><td>69.97</td></tr>
-          <tr class="hl"><td>Agentic Merge (12 dev evals, Ours)</td><td><strong>70.73</strong></td><td><strong>65.10</strong></td><td>55.90</td><td>62.38</td><td>55.81</td><td><strong>72.33</strong></td><td><strong>95.06</strong></td><td>86.45</td><td><strong>74.38</strong></td><td><strong>71.54</strong></td></tr>
+          <tr><td>MOPD</td><td>66.56</td><td>59.95</td><td><strong>57.33</strong></td><td><strong>65.87</strong></td><td>53.54</td><td>67.42</td><td>92.26</td><td>84.92</td><td>73.96</td><td>69.97</td></tr>
+          <tr class="hl"><td>Agentic Merge (Ours)</td><td><strong>70.73</strong></td><td><strong>65.10</strong></td><td>55.90</td><td>62.38</td><td>55.81</td><td><strong>72.33</strong></td><td><strong>95.06</strong></td><td>86.45</td><td><strong>74.38</strong></td><td><strong>71.54</strong></td></tr>
         </tbody>
       </table>
-      <div class="table-cap"><strong>Table 1.</strong> Held-out 11-Suite accuracy (%) on 5-domain <code>Qwen3-4B Thinking</code> (32K token cap; AIME @64, official <code>starter_code</code> LCB v6/v5 @6, GPQA/IFBench/IFEval @8, BFCL v3 @1; 3-OOD Avg = mean of strictly unseen MMLU-Redux <code>81.56%</code>, MMLU-Pro <code>68.12%</code>, and LiveBench-Reasoning <code>73.44%</code> for Agentic Merge). <sup>†</sup>Domain Specialist takes each single-domain RL expert on its own target benchmark and the strongest single specialist on 3-OOD.</div>
+      <div class="table-cap"><strong>Table 1.</strong> Held-out 11-Suite accuracy (%) on 5-domain <code>Qwen3-4B Thinking</code> (32K token cap; AIME @64, LCB v6/v5 @6, GPQA/IFBench/IFEval @8, BFCL v3 @1; 3-OOD Avg = mean of strictly unseen MMLU-Redux <code>81.56%</code>, MMLU-Pro <code>68.12%</code>, and LiveBench-Reasoning <code>73.44%</code> for Agentic Merge). <sup>†</sup>Domain Specialist takes each single-domain RL expert on its own target benchmark and the strongest single specialist on 3-OOD.</div>
     </div>
 
     <p>Three main findings emerge:</p>
@@ -850,7 +827,7 @@ Write a deterministic, standalone CPU script at `.../round_01/round_01_merge.py`
     </div>
 
     <ol>
-      <li><strong>Phase 1 — High-scale dense linear addition (Rounds 1–4):</strong> Computing task-vector norms directly from the safetensors (global $L_2$ norms: Math <code>2.00</code>, Code <code>2.05</code>, Science <code>1.56</code>, IF <code>2.06</code>, Agent <code>2.04</code>), the agent observed that the five RL updates occupy nearly orthogonal directions. In Round 1 it started with conservative dense weights (<code>[0.5625, 0.625, 0.75, 0.8125, 0.8125]</code>, dev <code>63.00%</code>). In Round 2 it tested <em>lowering</em> weights to curb truncation — and falsified that hypothesis when dev accuracy dropped to <code>58.16%</code> and truncation rose to <code>24.09%</code>. Reversing direction in <strong>Round 3</strong>, it raised the three reasoning specialists to unit scale <code>[1.0, 1.0, 1.0, 13/16, 13/16]</code> (total coefficient sum <strong>4.625</strong>, well above uniform averaging's <code>1.0</code>), raising dev accuracy to <strong>64.76%</strong>. Extrapolating further in Round 4 degraded Agent and Code, so it retained Round 3's dense backbone.</li>
+      <li><strong>Phase 1 — Adding near-orthogonal task vectors near full strength (Rounds 1–4):</strong> Inspecting the source weights, the agent found that the five RL task vectors point in nearly orthogonal directions with similar norms. Because non-overlapping updates do not add up along the same directions, standard uniform averaging (<code>0.2</code> per expert, sum <code>1.0</code>) discards most of each specialist's update; preserving all five domains instead requires scaling each expert near unit strength (<code>0.8–1.0</code>). Starting from moderate weights in Round 1 (<code>63.00%</code> dev), the agent tested smaller weights in Round 2 (which lowered accuracy to <code>58.16%</code> and increased truncation), reversed to <code>[1.0, 1.0, 1.0, 13/16, 13/16]</code> (sum <strong>4.625</strong>) in <strong>Round 3</strong> to reach <strong>64.76%</strong>, and reverted after pushing above <code>1.0</code> in Round 4 degraded Agent and Code.</li>
       <li><strong>Phase 2 — Editing 11 transition-token embeddings to curb over-thinking (Rounds 5–11):</strong> After Round 3, <strong>20.1%</strong> of dev generations still hit the 16K token cap — especially on Code. Inspecting those truncated rollouts, the agent saw the model repeatedly backtracking mid-solution with hedging transitions such as <code>" But"</code>, <code>" However"</code>, <code>" Actually"</code>, <code>" Alternatively"</code>, and <code>"Wait"</code>. Because <code>Qwen3-4B</code> reuses its embedding matrix (<code>model.embed_tokens.weight</code>, <code>151,936 × 2,560</code>) as the output projection, each row directly computes one token's next-token logit via dot product with the final hidden state. Modifying just one row therefore changes how likely the model is to generate that token without altering any attention or MLP layer. Over Rounds 5–11, the agent adjusted only <strong>11 token rows</strong> along the <code>SFT − Base</code> direction — suppressing 9 backtracking words (with and without leading spaces) and favoring 2 forward-progress transitions (<code>" Then"</code>, <code>" Therefore"</code>) common in successful code solutions. Modifying only <strong>28,160 parameters (0.0007% of the 4B model)</strong> added <strong>+2.43 pp</strong> on dev (<code>64.76% → 67.19%</code>), raised dev Code from <code>27.2%</code> to <strong>37.4% (+10.2 pp)</strong>, and lowered dev truncation from <code>20.1%</code> to <strong>15.5%</strong>.</li>
     </ol>
 
@@ -880,11 +857,11 @@ Write a deterministic, standalone CPU script at `.../round_01/round_01_merge.py`
           </tr>
         </thead>
         <tbody>
-          <tr><td>Static Task Arithmetic ($\gamma=1.0$)</td><td>0</td><td>0</td><td>0.0 (CPU only)</td><td>62.62</td></tr>
-          <tr><td>CMA-ES 7D (uninformed TIES)</td><td>0</td><td>12 (pop 4 × gen 3)</td><td>109.8 H100-hrs</td><td>65.11</td></tr>
-          <tr><td>Mix RL (<code>M2RL-RL_Multi</code>)</td><td>1,000 steps</td><td>—</td><td>10,050.6<sup>†</sup></td><td>67.68</td></tr>
-          <tr><td>MOPD (<code>M2RL-MT_OPD</code>)</td><td>300 steps</td><td>—</td><td>1,451.9<sup>†</sup></td><td>69.97</td></tr>
-          <tr class="hl"><td>Agentic Merge (Zero-Hint, Ours)</td><td>0</td><td>12 (+12 Codex turns)</td><td><strong>95.5 H100-hrs</strong></td><td><strong>71.54</strong></td></tr>
+          <tr><td>Static Task Arithmetic</td><td>0</td><td>0</td><td>0.0 (CPU only)</td><td>62.62</td></tr>
+          <tr><td>CMA-ES 7D</td><td>0</td><td>12 (pop 4 × gen 3)</td><td>109.8 H100-hrs</td><td>65.11</td></tr>
+          <tr><td>Mix RL</td><td>1,000 steps</td><td>—</td><td>10,050.6<sup>†</sup></td><td>67.68</td></tr>
+          <tr><td>MOPD</td><td>300 steps</td><td>—</td><td>1,451.9<sup>†</sup></td><td>69.97</td></tr>
+          <tr class="hl"><td>Agentic Merge (Ours)</td><td>0</td><td>12 (+12 Codex turns)</td><td><strong>95.5 H100-hrs</strong></td><td><strong>71.54</strong></td></tr>
         </tbody>
       </table>
       <div class="table-cap"><strong>Table 2.</strong> Compute comparison on <code>Qwen3-4B Thinking</code>. CMA-ES and Agentic Merge are measured directly on 8× NVIDIA H100 80GB across the exact same 12 evaluations on the 2,500-item Nemotron dev split (<code>13.73 h</code> vs. <code>11.94 h</code> wall time). <sup>†</sup>GPU-hours for <code>M2RL-RL_Multi</code> (trained directly from <code>M2RL-SFT</code>) and <code>M2RL-MT_OPD</code> (post-specialist distillation) are taken from <a href="https://arxiv.org/abs/2602.12566" target="_blank" rel="noopener"><em>To Mix or To Merge?</em></a> (arXiv:2602.12566), where training the five individual RL specialists totals <code>15,778.5</code> GPU-hours (a shared sunk cost across Static TA, CMA-ES, MOPD, and Agentic Merge). The 12 external <code>GPT-6.3 + Codex</code> API calls are accounted separately.</div>
@@ -936,7 +913,7 @@ Write a deterministic, standalone CPU script at `.../round_01/round_01_merge.py`
           <tr><td>BFCL v3 (1,240)</td><td>0.6% / 0.8k</td><td>0.2% / 0.6k</td><td>0.5% / 0.8k</td><td>4.3% / 2.2k</td><td>0.1% / 0.5k</td><td><strong>0.0% / 0.8k</strong></td></tr>
         </tbody>
       </table>
-      <div class="table-cap"><strong>Table 3.</strong> Held-out 32K truncation rate (%) and mean completion length (k tokens) per suite. <sup>†</sup>Official <code>starter_code</code> LiveCodeBench truncation rates are recorded directly by the official harness; all other suites include exact completion token counts from saved raw predictions.</div>
+      <div class="table-cap"><strong>Table 3.</strong> Held-out 32K truncation rate (%) and mean completion length (k tokens) per suite. <sup>†</sup>LiveCodeBench truncation rates are recorded directly by the evaluation harness; all other suites include exact completion token counts from saved raw predictions.</div>
     </div>
 
     <ul>
@@ -961,7 +938,7 @@ Write a deterministic, standalone CPU script at `.../round_01/round_01_merge.py`
     <p>Four limitations should be noted:</p>
 
     <ul>
-      <li><strong>Competitive coding still slightly favors full distillation:</strong> On official <code>starter_code</code> LiveCodeBench, Agentic Merge (<code>55.90%</code> v6, <code>62.38%</code> v5) trails full <code>MT-OPD</code> (<code>57.33%</code> v6, <code>65.87%</code> v5) by <code>1.4–3.5 pp</code>, despite roughly halving LCB truncation. Investigating whether layerwise code weighting or code-aware dev diagnostics closes this gap is an open direction.</li>
+      <li><strong>Competitive coding still slightly favors full distillation:</strong> On LiveCodeBench, Agentic Merge (<code>55.90%</code> v6, <code>62.38%</code> v5) trails full <code>MT-OPD</code> (<code>57.33%</code> v6, <code>65.87%</code> v5) by <code>1.4–3.5 pp</code>, despite roughly halving LCB truncation. Investigating whether layerwise code weighting or code-aware dev diagnostics closes this gap is an open direction.</li>
       <li><strong>Single backbone family &amp; scale in this study:</strong> This post focuses exclusively on the controlled 5-domain <code>Qwen3-4B Thinking</code> (M2RL) suite so that every baseline — Static TA, matched-budget CMA-ES, Mix RL, and full MOPD — shares the exact same modern Thinking backbone, zero-hint prompt, and unseen OOD suites. Extending the same protocol to newer and larger Thinking families (such as <code>Qwen3.5</code> and <code>32B+</code> models) is an immediate next step.</li>
       <li><strong>Shared specialist sunk cost and external agent compute:</strong> Like MOPD and CMA-ES, Agentic Merging assumes domain specialists already exist (treating specialist RL training as a shared sunk cost). Its <code>95.5</code> H100-hours (<code>11.94 h</code> on 8×H100) measure local GPU evaluation compute and exclude the 12 external API reasoning calls made by <code>GPT-6.3 + Codex</code>.</li>
       <li><strong>Controlled ablation of dense merge vs. embedding edit on held-out test:</strong> On the 5-domain dev split, we measured both phases directly (<code>Round 3</code> pure dense merge = <code>64.76%</code>; <code>Round 11</code> dense merge + 11-row edit = <code>67.19%</code>, <code>+2.43 pp</code>). Evaluating <code>Round 3</code> directly on all 11 held-out suites will further separate how much of the held-out gain over MOPD comes from orthogonal dense addition versus the 11-row discourse edit.</li>
