@@ -610,7 +610,7 @@
       <li><a href="#continual-learning">6. Continual Learning</a></li>
       <li><a href="#limitations">7. Limitations</a></li>
       <li><a href="#appendix-trace">Appendix A: Round Trace</a></li>
-      <li><a href="#appendix-tools" style="padding-left:24px;font-size:12px;">A.2 Tool-Call Inspector</a></li>
+      <li><a href="#appendix-tools" style="padding-left:24px;font-size:12px;">A.2 Per-turn Details</a></li>
     </ul>
   </aside>
 
@@ -1086,7 +1086,7 @@ Write a deterministic, standalone CPU script at `.../round_01/round_01_merge.py`
       <div class="table-cap"><strong>Table A1.</strong> Complete 12-round validation trajectory of <code>GPT-6.3 + Codex</code> on the 5-domain Nemotron dev split (2,500 items × 3 draws, 16K cap, zero grader errors). Round 11 achieved the highest dev average (<code>67.19%</code>) and lowest truncation (<code>15.53%</code>) and was locked before blind 11-Suite held-out evaluation.</div>
     </div>
 
-    <h3 id="appendix-tools">A.2 Per-Round Agent Actions &amp; Tool Calls (Interactive)</h3>
+    <h3 id="appendix-tools">A.2 Per-turn Details</h3>
     <p>Every round below is extracted directly from the archived <code>GPT-6.3 + Codex</code> session rollout (<code>198</code> total tool calls across 12 rounds). Click any round to inspect what the agent examined, its end-of-round summary, and each individual shell/Python tool call — including its dev-prediction diagnostic scripts, safetensors weight checks, CPU forward-pass logit probes, and Round 1's blocked <code>curl</code> attempt inside the offline sandbox.</p>
 
     <div class="trace-toolbar">
