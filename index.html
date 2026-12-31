@@ -610,7 +610,9 @@
       <li><a href="#continual-learning">6. Continual Learning</a></li>
       <li><a href="#limitations">7. Limitations</a></li>
       <li><a href="#appendix-trace">Appendix A: Round Trace</a></li>
+      <li><a href="#appendix-summary" style="padding-left:24px;font-size:12px;">A.1 12-Round Summary</a></li>
       <li><a href="#appendix-tools" style="padding-left:24px;font-size:12px;">A.2 Per-turn Details</a></li>
+      <li><a href="#appendix-tokens" style="padding-left:24px;font-size:12px;">A.3 Edited Token Rows</a></li>
     </ul>
   </aside>
 
@@ -977,7 +979,7 @@ Write a deterministic, standalone CPU script at `.../round_01/round_01_merge.py`
     <!-- ============================================================ -->
     <h2 id="appendix-trace"><span class="sec-num">Appendix A</span>Round-by-Round Agent Behavior on Nemotron Dev (R01–R12)</h2>
 
-    <h3>A.1 Summary &amp; 12-Round Validation Trajectory</h3>
+    <h3 id="appendix-summary">A.1 Summary &amp; 12-Round Validation Trajectory</h3>
     <p>To document the agent's behavior concretely — and verify that its gains were neither chance perturbations nor memorized templates — Table A1 summarizes all 12 rounds of <code>GPT-6.3 + Codex</code> on the 5-domain Nemotron dev split (2,500 items, <code>n=3</code>, 16K cap). Two main observations emerge across the trajectory:</p>
 
     <ol>
@@ -1098,7 +1100,7 @@ Write a deterministic, standalone CPU script at `.../round_01/round_01_merge.py`
     </div>
     <div id="nemotron-trace-accordion"></div>
 
-    <h3>A.3 Exact 11 Embedding Token Rows Edited in Round 11</h3>
+    <h3 id="appendix-tokens">A.3 Exact 11 Embedding Token Rows Edited in Round 11</h3>
     <p>Every row edit below applies $\Delta E_{[t,:]} = c_t \cdot (W_{\text{SFT}} - W_{\text{base}})_{[t,:]}$ to <code>model.embed_tokens.weight</code> (width <code>2,560</code>) in FP32 prior to BF16 rounding — modifying <strong>28,160 parameters (0.0007% of all 4B weights)</strong> while leaving every attention, MLP, and normalization tensor governed purely by Round 3's dense linear merge:</p>
 
     <div class="table-wrap">
