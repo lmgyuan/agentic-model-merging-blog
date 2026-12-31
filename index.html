@@ -881,7 +881,7 @@ Write a deterministic, standalone CPU script at `.../round_01/round_01_merge.py`
     <p>Figure 3 and Table 3 show exact 32K held-out truncation rates and mean completion token lengths across every method. The answer is clear — <strong>both mechanisms contribute, alongside substantial test-time efficiency gains</strong>:</p>
 
     <figure id="fig-3">
-      <img src="assets/fig_nemotron_truncation_length.png?v=1" alt="Held-Out Truncation Rate and Mean Completion Length at 32K Cap" onclick="openLightbox(this.src)">
+      <img src="assets/fig_nemotron_truncation_length.png?v=2" alt="Held-Out Truncation Rate and Mean Completion Length at 32K Cap" onclick="openLightbox(this.src)">
       <figcaption><strong>Figure 3.</strong> Held-out 32K truncation rates (top) and mean completion lengths in thousands of tokens (bottom) across <code>Qwen3-4B Thinking</code> methods (lower is better on both panels). Learned purely on the 16K Nemotron dev split, Agentic Merge's 11-token embedding edit transfers directly to 32K held-out benchmarks — reducing AIME '26 truncation from <code>20.6%</code> (Math specialist) / <code>20.0%</code> (MOPD) to <strong>1.8%</strong> and GPQA from <code>13.9%</code> / <code>5.4%</code> to <strong>0.25%</strong>, while lowering total thinking tokens by <strong>22%–44%</strong>.</figcaption>
     </figure>
 
@@ -889,27 +889,27 @@ Write a deterministic, standalone CPU script at `.../round_01/round_01_merge.py`
       <table>
         <thead>
           <tr>
-            <th>Suite (32K Cap)</th>
-            <th>Base SFT<br>Trunc / Tok</th>
-            <th>Own Specialist<br>Trunc / Tok</th>
-            <th>CMA-ES 7D<br>Trunc / Tok</th>
-            <th>Mix RL<br>Trunc / Tok</th>
-            <th>MOPD<br>Trunc / Tok</th>
-            <th>Agentic Merge (Ours)<br>Trunc / Tok</th>
+            <th>Method (Trunc / Tok)</th>
+            <th>AIME '26</th>
+            <th>AIME '25</th>
+            <th>LCB v6<sup>†</sup></th>
+            <th>LCB v5<sup>†</sup></th>
+            <th>GPQA</th>
+            <th>IFBench</th>
+            <th>IFEval</th>
+            <th>BFCL v3</th>
           </tr>
         </thead>
         <tbody>
-          <tr><td>AIME '26 (1,920)</td><td>39.5% / 22.5k</td><td>20.6% / 19.7k</td><td>19.0% / 18.9k</td><td>17.5% / 17.9k</td><td>20.0% / 18.5k</td><td><strong>1.8% / 14.1k</strong></td></tr>
-          <tr><td>AIME '25 (1,920)</td><td>44.1% / 22.4k</td><td>26.7% / 20.9k</td><td>27.0% / 20.3k</td><td>25.8% / 19.1k</td><td>30.0% / 19.8k</td><td><strong>11.1% / 16.0k</strong></td></tr>
-          <tr><td>LCB v6 (1,050)<sup>†</sup></td><td>23.6% / —</td><td>12.6% / —</td><td>17.3% / —</td><td>27.1% / —</td><td>12.4% / —</td><td><strong>8.4%</strong> / —</td></tr>
-          <tr><td>LCB v5 (1,002)<sup>†</sup></td><td>21.8% / —</td><td>10.1% / —</td><td>15.3% / —</td><td>23.0% / —</td><td>9.5% / —</td><td><strong>4.7%</strong> / —</td></tr>
-          <tr><td>GPQA (1,584)</td><td>17.1% / 13.1k</td><td>13.9% / 12.6k</td><td>2.3% / 9.8k</td><td>6.2% / 11.4k</td><td>5.4% / 11.0k</td><td><strong>0.3% / 7.0k</strong></td></tr>
-          <tr><td>IFBench (2,400)</td><td>8.2% / 6.3k</td><td>6.6% / 7.3k</td><td>4.0% / 5.1k</td><td>3.2% / 5.2k</td><td>5.5% / 6.9k</td><td><strong>0.6% / 4.4k</strong></td></tr>
-          <tr><td>IFEval (4,328)</td><td>4.7% / 3.5k</td><td>3.4% / 4.4k</td><td>2.2% / 2.9k</td><td>1.5% / 2.9k</td><td>2.9% / 4.3k</td><td><strong>0.4% / 2.7k</strong></td></tr>
-          <tr><td>BFCL v3 (1,240)</td><td>0.6% / 0.8k</td><td>0.2% / 0.6k</td><td>0.5% / 0.8k</td><td>4.3% / 2.2k</td><td>0.1% / 0.5k</td><td><strong>0.0% / 0.8k</strong></td></tr>
+          <tr><td>Base SFT</td><td>39.5% / 22.5k</td><td>44.1% / 22.4k</td><td>23.6% / —</td><td>21.8% / —</td><td>17.1% / 13.1k</td><td>8.2% / 6.3k</td><td>4.7% / 3.5k</td><td>0.6% / 0.8k</td></tr>
+          <tr><td>Domain Specialist</td><td>20.6% / 19.7k</td><td>26.7% / 20.9k</td><td>12.6% / —</td><td>10.1% / —</td><td>13.9% / 12.6k</td><td>6.6% / 7.3k</td><td>3.4% / 4.4k</td><td>0.2% / 0.6k</td></tr>
+          <tr><td>CMA-ES 7D</td><td>19.0% / 18.9k</td><td>27.0% / 20.3k</td><td>17.3% / —</td><td>15.3% / —</td><td>2.3% / 9.8k</td><td>4.0% / 5.1k</td><td>2.2% / 2.9k</td><td>0.5% / 0.8k</td></tr>
+          <tr><td>Mix RL</td><td>17.5% / 17.9k</td><td>25.8% / 19.1k</td><td>27.1% / —</td><td>23.0% / —</td><td>6.2% / 11.4k</td><td>3.2% / 5.2k</td><td>1.5% / 2.9k</td><td>4.3% / 2.2k</td></tr>
+          <tr><td>MOPD</td><td>20.0% / 18.5k</td><td>30.0% / 19.8k</td><td>12.4% / —</td><td>9.5% / —</td><td>5.4% / 11.0k</td><td>5.5% / 6.9k</td><td>2.9% / 4.3k</td><td>0.1% / 0.5k</td></tr>
+          <tr class="hl"><td>Agentic Merge (Ours)</td><td><strong>1.8% / 14.1k</strong></td><td><strong>11.1% / 16.0k</strong></td><td><strong>8.4%</strong> / —</td><td><strong>4.7%</strong> / —</td><td><strong>0.3% / 7.0k</strong></td><td><strong>0.6% / 4.4k</strong></td><td><strong>0.4% / 2.7k</strong></td><td><strong>0.0% / 0.8k</strong></td></tr>
         </tbody>
       </table>
-      <div class="table-cap"><strong>Table 3.</strong> Held-out 32K truncation rate (%) and mean completion length (k tokens) per suite. <sup>†</sup>LiveCodeBench truncation rates are recorded directly by the evaluation harness; all other suites include exact completion token counts from saved raw predictions.</div>
+      <div class="table-cap"><strong>Table 3.</strong> Held-out 32K truncation rate (%) and mean completion length (k tokens) per suite (<code>Trunc / Tok</code>). <sup>†</sup>LiveCodeBench truncation rates are recorded directly by the evaluation harness; all other suites include exact completion token counts from saved raw predictions.</div>
     </div>
 
     <ul>
