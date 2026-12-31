@@ -646,7 +646,7 @@
 
     <p>In real-world LLM development, specialized expert models are rarely trained all at once in a single monolithic run. Different teams train math, coding, science, instruction-following, and tool-use specialists asynchronously — often with distinct reward models, verifiers, and rollout budgets. Whenever a new specialist arrives, retraining a single multi-domain model from scratch on every domain simultaneously is expensive and fragile.</p>
 
-    <p>This creates the <strong>post-training composition problem</strong>: given existing domain specialists, how do we combine them into a single generalist model — especially for modern <strong>thinking-mode</strong> reasoning models where long chains of thought frequently exhibit repetition or token-limit truncation? Today, three families of methods dominate, each with a clear limitation:</p>
+    <p>This creates the <strong>post-training composition problem</strong>: given existing domain specialists, how do we combine them into a single generalist model? Today, three families of methods dominate, each with a clear limitation:</p>
 
     <ul>
       <li><strong>Traditional static merging</strong> (<em>Uniform Averaging, Task Arithmetic, TIES, DARE</em>) is fast and requires zero gradient updates, but it is <strong>non-adaptive</strong>. It applies one fixed formula uniformly across every tensor — ignoring cross-expert orthogonality, norm imbalances, and thinking-mode failure modes such as over-thinking loops or answer truncation.</li>
