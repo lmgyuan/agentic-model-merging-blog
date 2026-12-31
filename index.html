@@ -665,7 +665,7 @@
     <p>Given a shared SFT checkpoint $W_{\text{SFT}}$, its pretrained parent $W_{\text{base}}$, and five single-domain RL specialists $\{W_i\}_{i=1}^5$, each specialist defines a task vector $\Delta W_i = W_i - W_{\text{SFT}}$. Rather than providing a fixed YAML schema or suggesting candidate merging methods, we give it a <strong>short prompt describing only the merging goal and previous turns' results</strong> (with zero merging hints):</p>
 
     <div class="prompt-box">
-      <div class="prompt-label">Exact Round 1 Prompt (Zero Method Hints)</div>
+      <div class="prompt-label">Exact Round 1 Prompt</div>
       <pre># Round 1/30
 Merge checkpoint weights to maximize mean dev accuracy across Math, Code, Science, IF and Agent.
 Dev evaluation uses n=3 per item. Domain accuracy is the mean fraction of correct samples.
