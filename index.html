@@ -338,6 +338,251 @@
     padding: 6px;
   }
 
+  /* Appendix A.2 Interactive Per-Round Tool-Call Accordion */
+  .trace-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 14px 0 14px;
+  }
+  .trace-toolbar-note {
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .trace-toolbar-btns {
+    display: flex;
+    gap: 8px;
+  }
+  .trace-btn {
+    font-family: var(--sans);
+    font-size: 12.2px;
+    font-weight: 500;
+    color: var(--ink-soft);
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 5px;
+    padding: 5px 11px;
+    cursor: pointer;
+    transition: border-color 0.15s, color 0.15s, background 0.15s;
+  }
+  .trace-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent-dark);
+    background: var(--accent-tint);
+  }
+  .trace-round {
+    background: #ffffff;
+    border: 1px solid var(--rule);
+    border-radius: 7px;
+    margin-bottom: 10px;
+    overflow: hidden;
+  }
+  .trace-round.winner {
+    border-color: var(--accent);
+    box-shadow: 0 1px 6px rgba(15, 118, 110, 0.08);
+  }
+  .trace-round > summary {
+    list-style: none;
+    cursor: pointer;
+    padding: 11px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: #ffffff;
+    transition: background 0.15s;
+  }
+  .trace-round > summary::-webkit-details-marker { display: none; }
+  .trace-round > summary:hover { background: var(--surface); }
+  .trace-round[open] > summary {
+    border-bottom: 1px solid var(--rule);
+    background: var(--surface);
+  }
+  .trace-round.winner > summary { background: var(--accent-tint); }
+  .trace-round-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .trace-chev {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    transition: transform 0.15s;
+    flex-shrink: 0;
+  }
+  .trace-round[open] > summary .trace-chev { transform: rotate(90deg); color: var(--accent-dark); }
+  .trace-rbadge {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 4px;
+    background: var(--surface);
+    color: var(--ink);
+    border: 1px solid var(--rule);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .trace-round.winner .trace-rbadge {
+    background: var(--accent);
+    color: #ffffff;
+    border-color: var(--accent);
+  }
+  .trace-rtitle {
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .trace-rmeta {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--muted);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .trace-rmeta strong { color: var(--accent-dark); }
+  .trace-body {
+    padding: 14px 16px 16px;
+    background: #ffffff;
+  }
+  .trace-summary-p {
+    font-size: 13.8px;
+    line-height: 1.55;
+    margin: 0 0 11px;
+    color: var(--ink-soft);
+  }
+  .trace-doms {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .trace-dom-pill {
+    font-family: var(--mono);
+    font-size: 11.2px;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    padding: 2px 7px;
+    color: var(--ink-soft);
+  }
+  .trace-msg-box {
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-left: 2.5px solid var(--accent);
+    border-radius: 5px;
+    padding: 9px 12px;
+    margin-bottom: 12px;
+    font-size: 12.6px;
+    line-height: 1.5;
+    color: var(--ink-soft);
+    white-space: pre-wrap;
+    font-family: var(--sans);
+  }
+  .trace-msg-label {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--accent-dark);
+    margin-bottom: 4px;
+    display: block;
+  }
+  .trace-calls-head {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    margin: 8px 0 8px;
+  }
+  .trace-call {
+    border: 1px solid var(--rule);
+    border-radius: 5px;
+    margin-bottom: 6px;
+    background: var(--paper);
+  }
+  .trace-call > summary {
+    list-style: none;
+    cursor: pointer;
+    padding: 7px 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 12.6px;
+  }
+  .trace-call > summary::-webkit-details-marker { display: none; }
+  .trace-call > summary:hover { background: var(--surface); }
+  .trace-call-idx {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    min-width: 26px;
+  }
+  .trace-tag {
+    font-family: var(--mono);
+    font-size: 10.2px;
+    font-weight: 600;
+    padding: 1.5px 6px;
+    border-radius: 3px;
+    white-space: nowrap;
+  }
+  .tag-diag { background: #fef3c7; color: #92400e; }
+  .tag-wt   { background: #e2e8f0; color: #334155; }
+  .tag-cpu  { background: #e0e7ff; color: #3730a3; }
+  .tag-tok  { background: #f3e8ff; color: #6b21a8; }
+  .tag-scr  { background: #ccfbf1; color: #115e59; }
+  .tag-ver  { background: #dcfce7; color: #166534; }
+  .tag-net  { background: #ffe4e6; color: #9f1239; }
+  .tag-misc { background: #f4f4f5; color: #52525b; }
+  .trace-call-lbl {
+    color: var(--ink);
+    font-weight: 500;
+    flex: 1;
+    min-width: 180px;
+  }
+  .trace-call-body {
+    padding: 8px 11px 10px;
+    border-top: 1px solid var(--rule);
+    background: #ffffff;
+  }
+  .trace-io-lbl {
+    font-family: var(--mono);
+    font-size: 10.2px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+    margin: 4px 0 4px;
+  }
+  .trace-pre {
+    margin: 0 0 8px;
+    padding: 8px 10px;
+    background: #fafaf9;
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    font-family: var(--mono);
+    font-size: 11.4px;
+    line-height: 1.48;
+    color: #27272a;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+    max-height: 240px;
+    overflow-y: auto;
+  }
+  .trace-pre:last-child { margin-bottom: 0; }
+
   @media (max-width: 960px) {
     .shell { grid-template-columns: 1fr; gap: 0; padding: 32px 20px 72px; }
     .toc { display: none; }
@@ -365,6 +610,7 @@
       <li><a href="#continual-learning">6. Continual Learning</a></li>
       <li><a href="#limitations">7. Limitations</a></li>
       <li><a href="#appendix-trace">Appendix A: Round Trace</a></li>
+      <li><a href="#appendix-tools" style="padding-left:24px;font-size:12px;">A.2 Tool-Call Inspector</a></li>
     </ul>
   </aside>
 
@@ -731,6 +977,7 @@ Write a deterministic, standalone CPU script at `.../round_01/round_01_merge.py`
     <!-- ============================================================ -->
     <h2 id="appendix-trace"><span class="sec-num">Appendix A</span>Round-by-Round Agent Behavior on Nemotron Dev (R01–R12)</h2>
 
+    <h3>A.1 Summary &amp; 12-Round Validation Trajectory</h3>
     <p>To document the agent's behavior concretely — and verify that its gains were neither chance perturbations nor memorized templates — Table A1 summarizes all 12 rounds of <code>GPT-6.3 + Codex</code> on the 5-domain Nemotron dev split (2,500 items, <code>n=3</code>, 16K cap). Two main observations emerge across the trajectory:</p>
 
     <ol>
@@ -816,14 +1063,14 @@ Write a deterministic, standalone CPU script at `.../round_01/round_01_merge.py`
           <tr>
             <td><strong>Round 10</strong></td>
             <td>Built on Round 8 + added <strong>5 space-free paragraph-opener rows</strong> (<code>"But"</code>, <code>"However"</code>, <code>"Actually"</code>, <code>"Alternatively"</code>, <code>"Wait"</code>) with conservative scales.</td>
-            <td>Noticed the Qwen tokenizer separates leading-space and paragraph-start tokens; after suppressing <code>" But"</code>, rollouts shifted onto newline-started <code>"But"</code> / <code>"Wait"</code>. Reached <strong>67.05%</strong> while lowering truncation to <code>16.08%</code>.</td>
+            <td>Auditing Round 8 rollouts showed spaced <code>" But "</code> had dropped to <code>0.04</code>/1k tokens, while newline-started <code>"\nBut "</code> (<code>3.39</code>) and <code>" Wait"</code> (<code>2.4</code>) took over. Targeted these 5 space-free tokens and reached <strong>67.05%</strong> while lowering truncation to <code>16.08%</code>.</td>
             <td>52.5 / 37.3 / 64.7<br>83.7 / 97.0</td>
             <td>67.05%<br>(16.08%)</td>
           </tr>
           <tr class="hl">
             <td><strong>Round 11 (Winner)</strong></td>
             <td>Built on Round 10 + added <strong>2 forward-progress rows</strong> (<code>" Then": −1/8</code>, <code>" Therefore": −3/16</code>, interpolating SFT toward Base).</td>
-            <td>Observed <code>" Then"</code> and <code>" Therefore"</code> occurred more frequently early in successful code attempts. Reached the 12-round peak on dev (<strong>67.19%</strong>), best Math (<code>53.6%</code>), best Code (<code>37.4%</code>), and lowest truncation (<strong>15.53%</strong>).</td>
+            <td>Ran paired t-tests across 205 same-item truncated vs. correct Round 10 rollouts, identifying <code>" Then"</code> and <code>" Therefore"</code> as enriched early in successful code solutions. Reached the 12-round peak on dev (<strong>67.19%</strong>), best Math (<code>53.6%</code>), best Code (<code>37.4%</code>), and lowest truncation (<strong>15.53%</strong>).</td>
             <td><strong>53.6 / 37.4</strong> / 64.6<br>83.0 / 97.3</td>
             <td><strong>67.19%</strong><br>(<strong>15.53%</strong>)</td>
           </tr>
@@ -839,7 +1086,19 @@ Write a deterministic, standalone CPU script at `.../round_01/round_01_merge.py`
       <div class="table-cap"><strong>Table A1.</strong> Complete 12-round validation trajectory of <code>GPT-6.3 + Codex</code> on the 5-domain Nemotron dev split (2,500 items × 3 draws, 16K cap, zero grader errors). Round 11 achieved the highest dev average (<code>67.19%</code>) and lowest truncation (<code>15.53%</code>) and was locked before blind 11-Suite held-out evaluation.</div>
     </div>
 
-    <h3>Exact 11 Tied-Embedding Token Rows Edited in Round 11</h3>
+    <h3 id="appendix-tools">A.2 Per-Round Agent Actions &amp; Tool Calls (Interactive)</h3>
+    <p>Every round below is extracted directly from the archived <code>GPT-6.3 + Codex</code> session rollout (<code>198</code> total tool calls across 12 rounds). Click any round to inspect what the agent examined, its end-of-round summary, and each individual shell/Python tool call — including its dev-prediction diagnostic scripts, safetensors weight checks, CPU forward-pass logit probes, and Round 1's blocked <code>curl</code> attempt inside the offline sandbox.</p>
+
+    <div class="trace-toolbar">
+      <span class="trace-toolbar-note">Click any round or tool call row to expand or collapse.</span>
+      <div class="trace-toolbar-btns">
+        <button type="button" class="trace-btn" onclick="toggleAllRounds(true)">Expand all rounds</button>
+        <button type="button" class="trace-btn" onclick="toggleAllRounds(false)">Collapse all</button>
+      </div>
+    </div>
+    <div id="nemotron-trace-accordion"></div>
+
+    <h3>A.3 Exact 11 Embedding Token Rows Edited in Round 11</h3>
     <p>Every row edit below applies $\Delta E_{[t,:]} = c_t \cdot (W_{\text{SFT}} - W_{\text{base}})_{[t,:]}$ to <code>model.embed_tokens.weight</code> (width <code>2,560</code>) in FP32 prior to BF16 rounding — modifying <strong>28,160 parameters (0.0007% of all 4B weights)</strong> while leaving every attention, MLP, and normalization tensor governed purely by Round 3's dense linear merge:</p>
 
     <div class="table-wrap">
@@ -877,6 +1136,7 @@ Write a deterministic, standalone CPU script at `.../round_01/round_01_merge.py`
   <img id="lightbox-img" src="" alt="Zoomed figure">
 </div>
 
+<script src="assets/nemotron_r01_r12_traces.js?v=1"></script>
 <script>
 function openLightbox(src) {
   document.getElementById('lightbox-img').src = src;
@@ -886,6 +1146,88 @@ function closeLightbox() {
   document.getElementById('lightbox').classList.remove('open');
 }
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
+
+function escHtml(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function tagClass(t) {
+  if (t === 'Dev Diagnostics') return 'tag-diag';
+  if (t === 'Weight Inspection') return 'tag-wt';
+  if (t === 'CPU Forward Probe') return 'tag-cpu';
+  if (t === 'Tokenizer') return 'tag-tok';
+  if (t === 'Merge Script') return 'tag-scr';
+  if (t === 'Verification') return 'tag-ver';
+  if (t === 'Blocked Net Attempt') return 'tag-net';
+  return 'tag-misc';
+}
+
+function toggleAllRounds(open) {
+  document.querySelectorAll('#nemotron-trace-accordion > details.trace-round').forEach(d => {
+    d.open = open;
+  });
+}
+
+(function renderNemotronTraces() {
+  const host = document.getElementById('nemotron-trace-accordion');
+  const traces = window.NEMOTRON_TRACES || [];
+  if (!host || !traces.length) return;
+  const html = traces.map(r => {
+    const badge = r.winner ? `R${String(r.round).padStart(2,'0')} · WINNER` : `Round ${String(r.round).padStart(2,'0')}`;
+    const doms = r.domains || {};
+    const domHtml = [
+      `Math ${doms.math != null ? doms.math.toFixed(1) : '—'}%`,
+      `Code ${doms.code != null ? doms.code.toFixed(1) : '—'}%`,
+      `Science ${doms.science != null ? doms.science.toFixed(1) : '—'}%`,
+      `IF ${doms.if != null ? doms.if.toFixed(1) : '—'}%`,
+      `Agent ${doms.agent != null ? doms.agent.toFixed(1) : '—'}%`
+    ].map(x => `<span class="trace-dom-pill">${x}</span>`).join('');
+
+    const callsHtml = (r.steps || []).map(st => {
+      const tagsHtml = (st.tags || []).map(t => `<span class="trace-tag ${tagClass(t)}">${escHtml(t)}</span>`).join('');
+      const outBlock = st.out
+        ? `<div class="trace-io-lbl">Output (excerpt)</div><pre class="trace-pre">${escHtml(st.out)}</pre>`
+        : '';
+      return `
+        <details class="trace-call">
+          <summary>
+            <span class="trace-call-idx">#${String(st.idx).padStart(2,'0')}</span>
+            ${tagsHtml}
+            <span class="trace-call-lbl">${escHtml(st.label)}</span>
+          </summary>
+          <div class="trace-call-body">
+            <div class="trace-io-lbl">Command / Tool Call</div>
+            <pre class="trace-pre">${escHtml(st.cmd)}</pre>
+            ${outBlock}
+          </div>
+        </details>`;
+    }).join('');
+
+    return `
+      <details class="trace-round${r.winner ? ' winner' : ''}">
+        <summary>
+          <span class="trace-round-left">
+            <span class="trace-chev">▸</span>
+            <span class="trace-rbadge">${badge}</span>
+            <span class="trace-rtitle">${escHtml(r.title)}</span>
+          </span>
+          <span class="trace-rmeta">${r.total_calls} calls · <strong>${r.dev_avg.toFixed(2)}%</strong> · trunc ${r.trunc.toFixed(1)}%</span>
+        </summary>
+        <div class="trace-body">
+          <p class="trace-summary-p">${escHtml(r.summary)}</p>
+          <div class="trace-doms">${domHtml}</div>
+          <div class="trace-msg-box"><span class="trace-msg-label">Agent End-of-Round Summary</span>${escHtml(r.codex_msg)}</div>
+          <div class="trace-calls-head">Tool Calls (${r.steps.length} substantive shown of ${r.total_calls} total)</div>
+          ${callsHtml}
+        </div>
+      </details>`;
+  }).join('');
+  host.innerHTML = html;
+})();
 
 const tocLinks = Array.from(document.querySelectorAll('.toc a'));
 const sections = tocLinks.map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
