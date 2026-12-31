@@ -605,10 +605,11 @@
       <li><a href="#motivation">1. Motivation</a></li>
       <li><a href="#setup">2. Setup &amp; Method</a></li>
       <li><a href="#results">3. Main Results</a></li>
-      <li><a href="#compute">4. Compute &amp; CMA-ES</a></li>
-      <li><a href="#experts-vs-merged">5. Experts vs. Merged</a></li>
-      <li><a href="#continual-learning">6. Continual Learning</a></li>
-      <li><a href="#limitations">7. Limitations</a></li>
+      <li><a href="#compute">4. Compute Efficiency</a></li>
+      <li><a href="#cmaes">5. Comparison with CMA-ES</a></li>
+      <li><a href="#experts-vs-merged">6. Experts vs. Merged</a></li>
+      <li><a href="#continual-learning">7. Continual Learning</a></li>
+      <li><a href="#limitations">8. Limitations</a></li>
       <li><a href="#appendix-trace">Appendix A: Round Trace</a></li>
       <li><a href="#appendix-summary" style="padding-left:24px;font-size:12px;">A.1 12-Round Summary</a></li>
       <li><a href="#appendix-tools" style="padding-left:24px;font-size:12px;">A.2 Per-turn Details</a></li>
@@ -839,11 +840,11 @@ Write a deterministic, standalone CPU script at `.../round_01/round_01_merge.py`
     <p>For the complete round-by-round breakdown of all 12 rounds — including every failed experiment the agent rejected and the exact table of all 11 edited embedding token rows — see <a href="#appendix-trace">Appendix A: Round-by-Round Agent Behavior</a> at the end of this post.</p>
 
     <!-- ============================================================ -->
-    <!-- SECTION 04: COMPUTE EFFICIENCY & CMA-ES                      -->
+    <!-- SECTION 04: COMPUTE EFFICIENCY                               -->
     <!-- ============================================================ -->
-    <h2 id="compute"><span class="sec-num">04</span>Compute Efficiency &amp; Evolutionary Search Comparison</h2>
+    <h2 id="compute"><span class="sec-num">04</span>Compute Efficiency</h2>
 
-    <p>A fair evaluation of Agentic Merging requires two rigorous controls: (1) comparing against an established gradient-free hyperparameter search baseline (<strong>CMA-ES</strong>) under the <strong>exact same evaluation budget</strong>, and (2) transparently accounting for compute — treating the five pre-trained RL specialists as a shared sunk cost across all merging and distillation methods, while reporting local GPU wall time and external frontier-agent API calls separately.</p>
+    <p>Table 2 compares compute across all methods, treating the five pre-trained RL specialists as a shared sunk cost across Static Task Arithmetic, CMA-ES, MOPD, and Agentic Merge while accounting for local GPU hours and external agent API calls separately.</p>
 
     <div class="table-wrap">
       <table>
@@ -867,18 +868,24 @@ Write a deterministic, standalone CPU script at `.../round_01/round_01_merge.py`
       <div class="table-cap"><strong>Table 2.</strong> Compute comparison on <code>Qwen3-4B Thinking</code>. CMA-ES and Agentic Merge are measured directly on 8× NVIDIA H100 80GB across the exact same 12 evaluations on the 2,500-item Nemotron dev split (<code>13.73 h</code> vs. <code>11.94 h</code> wall time). <sup>†</sup>GPU-hours for <code>M2RL-RL_Multi</code> (trained directly from <code>M2RL-SFT</code>) and <code>M2RL-MT_OPD</code> (post-specialist distillation) are taken from <a href="https://arxiv.org/abs/2602.12566" target="_blank" rel="noopener"><em>To Mix or To Merge?</em></a> (arXiv:2602.12566), where training the five individual RL specialists totals <code>15,778.5</code> GPU-hours (a shared sunk cost across Static TA, CMA-ES, MOPD, and Agentic Merge). The 12 external <code>GPT-6.3 + Codex</code> API calls are accounted separately.</div>
     </div>
 
-    <p>Agentic Merge outperforms full <code>MT-OPD</code> by <strong>+1.57 points</strong> using <strong>~15× fewer post-specialist GPU-hours</strong> (<code>95.5</code> vs. <code>1,451.9</code> GPU-hours) and beats matched-budget CMA-ES by <strong>+6.43 points</strong> while using <strong>13% fewer H100-hours</strong> (<code>95.5</code> vs. <code>109.8</code> H100-hours). Three factors explain this gap:</p>
+    <p>Agentic Merge outperforms full <code>MT-OPD</code> by <strong>+1.57 points</strong> using <strong>~15× fewer post-specialist GPU-hours</strong> (<code>95.5</code> vs. <code>1,451.9</code>), and uses <strong>13% fewer H100-hours</strong> than matched-budget CMA-ES (<code>95.5</code> vs. <code>109.8</code>) because its lower truncation rates shorten per-round dev evaluation time (from <code>65 min</code> in Round 4 down to <code>54 min</code> in Round 12, vs. <code>68.6 min</code> average for CMA-ES).</p>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 05: COMPARISON WITH EVOLUTIONARY SEARCH              -->
+    <!-- ============================================================ -->
+    <h2 id="cmaes"><span class="sec-num">05</span>Comparison with Evolutionary Search</h2>
+
+    <p>Under the exact same 12-turn budget on the identical dev split, Agentic Merge outperforms standard 7D CMA-ES by <strong>+6.43 points</strong> on held-out 11-Suite accuracy (<code>71.54%</code> vs. <code>65.11%</code>) and <strong>+15.14 points</strong> on dev (<code>67.19%</code> vs. <code>52.05%</code>). Two factors drive this gap:</p>
 
     <ul>
-      <li><strong>No manual search-space design:</strong> A standard uninformed evolutionary merging setup (7D CMA-ES over 5 weights, global scale $\gamma \in [0, 4.0]$, and TIES trim density, initialized around $\gamma=1.0$) faces three structural limitations on these experts: TIES sign-voting attenuates orthogonal RL updates, the $\gamma \le 4.0$ cap cannot represent Agentic Merge's sum of <code>4.625</code>, and 12 black-box evaluations are insufficient to move far from a low-scale initialization (CMA-ES's best candidate <code>C09</code> converged to TIES <code>density=0.34, γ=1.48</code> with IF weight <code>0.002</code>, explaining its <code>49.9%</code> IFBench and <code>66.1%</code> BFCL v3 scores).</li>
-      <li><strong>Even given Agentic's exact operator post-hoc, fixed-space search cannot discover token edits:</strong> In an internal upper-bound check where we rebuilt CMA-ES <em>after</em> observing our agentic results — replacing TIES with Dense Task Arithmetic and centering a 5D search space directly on <code>[0, 1.5]^5</code> — 12-turn CMA-ES improved substantially on dev (peaking at <code>64.52%</code>, close to Agentic's pure-dense Round 3 score of <code>64.76%</code>), yet still remained <strong>−2.67 points below</strong> Agentic Round 11 (<code>67.19%</code>) because a fixed numerical optimizer cannot inspect rollout text and introduce the 11-token embedding edit.</li>
-      <li><strong>Shorter thinking accelerates search itself:</strong> Because Agentic Merge's Round 5–11 discourse edits reduced dev truncation from <code>21.7%</code> to <code>15.5%</code>, its per-round 8×H100 evaluation time decreased from <code>65 min</code> in Round 4 to <code>54 min</code> in Round 12 (averaging <code>59.7 min</code>) — whereas CMA-ES's higher-truncation candidates averaged <code>68.6 min</code> per evaluation.</li>
+      <li><strong>No manual search-space design:</strong> A standard uninformed 7D CMA-ES setup (TIES, $\gamma \in [0, 4.0]$, initialized around $\gamma=1.0$) is handicapped by TIES sign-voting on orthogonal updates, a $\gamma \le 4.0$ ceiling below Agentic's <code>4.625</code> sum, and a 12-turn budget too small to escape its low-scale start — its best candidate (<code>C09</code>) ended at <code>density=0.34, γ=1.48</code> with IF weight <code>0.002</code>.</li>
+      <li><strong>Beyond fixed-space tuning:</strong> Even in a post-hoc check where we manually rebuilt CMA-ES using Agentic's Dense Task Arithmetic operator and <code>[0, 1.5]^5</code> box, 12-turn CMA-ES peaked at <code>64.52%</code> on dev (matching Agentic's pure-dense Round 3 at <code>64.76%</code>) — still <strong>−2.67 points below</strong> Round 11 (<code>67.19%</code>), because numerical search cannot read rollout logs to discover the 11-token embedding edit.</li>
     </ul>
 
     <!-- ============================================================ -->
-    <!-- SECTION 05: EXPERTS VS. MERGED                               -->
+    <!-- SECTION 06: EXPERTS VS. MERGED                               -->
     <!-- ============================================================ -->
-    <h2 id="experts-vs-merged"><span class="sec-num">05</span>Experts vs. Merged: Truncation Relief, Efficiency &amp; Composition</h2>
+    <h2 id="experts-vs-merged"><span class="sec-num">06</span>Experts vs. Merged: Truncation Relief, Efficiency &amp; Composition</h2>
 
     <p>When a zero-gradient merge outperforms individual specialists by <code>+4</code> to <code>+10</code> percentage points on benchmarks such as AIME and GPQA, a natural question is how much of the gain comes from resolving over-thinking and truncation artifacts versus cross-domain capability composition.</p>
 
@@ -922,18 +929,18 @@ Write a deterministic, standalone CPU script at `.../round_01/round_01_merge.py`
     </ul>
 
     <!-- ============================================================ -->
-    <!-- SECTION 06: DISCUSSION — CONTINUAL LEARNING                  -->
+    <!-- SECTION 07: DISCUSSION — CONTINUAL LEARNING                  -->
     <!-- ============================================================ -->
-    <h2 id="continual-learning"><span class="sec-num">06</span>Discussion: Implications for Continual Learning</h2>
+    <h2 id="continual-learning"><span class="sec-num">07</span>Discussion: Implications for Continual Learning</h2>
 
     <p>A natural extension of this work is <strong>continual learning</strong>. When a model is further post-trained on new knowledge or skills—such as mid-training on internal documents or RL on a new agent task—it often suffers catastrophic forgetting on earlier capabilities. Gradient-based remedies such as <a href="https://thinkingmachines.ai/blog/on-policy-distillation/" target="_blank" rel="noopener">On-Policy Distillation (OPD)</a> address this by distilling back from the pre-update model as a teacher to recover forgotten behaviors, but still require running an online distillation loop after every update.</p>
 
     <p>Agentic Model Merging suggests a simpler, zero-gradient alternative: after further post-training a model, we can take the pre-update checkpoint (&theta;<sub>old</sub>) and the newly trained checkpoint (&theta;<sub>new</sub>) and let the agent merge them directly, guided by a small validation split covering both old and new tasks. By inspecting weight geometry and diagnosing regressions from validation rollouts, the agent can produce a single checkpoint that performs well on both prior and newly acquired tasks without additional gradient updates. Evaluating this workflow directly on sequential continual-learning benchmarks is a promising direction for future work.</p>
 
     <!-- ============================================================ -->
-    <!-- SECTION 07: LIMITATIONS & TAKEAWAY                           -->
+    <!-- SECTION 08: LIMITATIONS & TAKEAWAY                           -->
     <!-- ============================================================ -->
-    <h2 id="limitations"><span class="sec-num">07</span>Limitations &amp; Takeaway</h2>
+    <h2 id="limitations"><span class="sec-num">08</span>Limitations &amp; Takeaway</h2>
 
     <p>Four limitations should be noted:</p>
 
