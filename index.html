@@ -773,8 +773,6 @@ Write a deterministic, standalone CPU script at `.../round_01/round_01_merge.py`
 
         <!-- Arrow Loop -> FINAL -->
         <line x1="722" y1="131" x2="752" y2="131" stroke="#0f766e" stroke-width="1.8" marker-end="url(#arr-teal)"/>
-        <text x="737" y="113" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.3" font-weight="600" fill="#0f766e">Plateau</text>
-        <text x="737" y="124" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.3" font-weight="600" fill="#0f766e">stop R12</text>
 
         <!-- RIGHT COLUMN: FINAL OUTPUT -->
         <rect x="756" y="54" width="146" height="156" rx="9" fill="#0f766e" stroke="#042f2e" stroke-width="1.4"/>
@@ -782,10 +780,8 @@ Write a deterministic, standalone CPU script at `.../round_01/round_01_merge.py`
         <text x="829" y="76.5" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700" fill="#ccfbf1">LOCKED WINNER</text>
         <text x="829" y="101" text-anchor="middle" font-family="Inter, sans-serif" font-size="12.5" font-weight="700" fill="#ffffff">Round 11 Model</text>
         <line x1="770" y1="111" x2="888" y2="111" stroke="rgba(255,255,255,0.22)" stroke-width="1"/>
-        <text x="770" y="133" font-family="Inter, sans-serif" font-size="10" fill="#f0fdfa">• Best dev round (67.2%)</text>
-        <text x="770" y="152" font-family="Inter, sans-serif" font-size="10" fill="#f0fdfa">• Zero gradient updates</text>
-        <text x="770" y="171" font-family="Inter, sans-serif" font-size="10" fill="#f0fdfa">• 1× blind 11-Suite eval</text>
-        <text x="770" y="190" font-family="Inter, sans-serif" font-size="10" fill="#f0fdfa">• 8 Target + 3 OOD</text>
+        <text x="772" y="142" font-family="Inter, sans-serif" font-size="10.2" fill="#f0fdfa">• Best dev (67.2%)</text>
+        <text x="772" y="168" font-family="Inter, sans-serif" font-size="10.2" fill="#f0fdfa">• Held-out 11-Suite</text>
       </svg>
       <figcaption><strong>Workflow of the 12-round zero-hint agentic merge loop.</strong> Inside an offline OS-isolated sandbox, <code>GPT-6.3 + Codex</code> continues a persistent session across rounds: inspecting source checkpoints and validation predictions, writing a standalone CPU FP32 merge script, and evaluating each candidate on the 5-domain Nemotron dev split in native Thinking mode until plateau early stopping locks the best validation round (Round 11) for blind 11-Suite testing.</figcaption>
     </figure>
